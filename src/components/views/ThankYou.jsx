@@ -1,28 +1,31 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 
+import { Button } from '@/components/ui/button';
+import { useScrollTop } from '@/lib/useScrollTop';
 import Paragraphs from '../Paragraphs';
+import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 
 const ThankYou = () => {
   const { thankYou } = useContent();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    return () => {};
-  }, []);
+  useScrollTop();
   return (
-    <div className='container my-2'>
-      <title>Thank You for Ordering - Sam's Sweet and Treats</title>
-      <div className='drip'>
-        <img
-          src={`${process.env.PUBLIC_URL}/assets/drip.svg`}
-          alt='Chocolate
-        Drip'
+    <div className='pb-8'>
+      <title>Thank You for Ordering - Sam's Sweets & Treats</title>
+      <PageHeader title={thankYou.heading} />
+      <div className='mx-auto max-w-2xl px-4 pt-6'>
+        <Paragraphs
+          text={thankYou.body}
+          className='mb-5 mt-0 text-lg leading-8 text-foreground/85'
         />
-      </div>
-      <div className='row thank-you-body'>
-        <div className='col-md-12 thank-you'>
-          <h1>{thankYou.heading}</h1>
-          <Paragraphs text={thankYou.body} />
+        <div className='mt-8 flex flex-wrap gap-3'>
+          <Button asChild className='h-11 px-6 text-base'>
+            <Link to='/'>Back to home</Link>
+          </Button>
+          <Button asChild variant='outline' className='h-11 px-6 text-base'>
+            <Link to='/gallery'>See our gallery</Link>
+          </Button>
         </div>
       </div>
     </div>

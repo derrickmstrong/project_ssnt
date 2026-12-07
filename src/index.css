@@ -1,25 +1,23 @@
-/*
-  Tailwind is loaded WITHOUT its preflight reset while Bootstrap still styles the
-  existing pages. When Bootstrap is removed, swap these three lines for
-  @import "tailwindcss";
-  and delete the @source note below.
-*/
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
-/*
-  Only scan the new components for Tailwind classes. The legacy Bootstrap pages
-  share class names with Tailwind (e.g. "collapse", "container") and must not
-  generate Tailwind utilities. Add each folder here as it is migrated.
-*/
-@source "./components/ui";
+@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource/euphoria-script";
+
+/* The Sanity Studio lives in this repo too; it is not part of the site. */
+@source not "../studio";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Fraunces Variable', Georgia, serif;
+    --font-script: 'Euphoria Script', cursive;
+    --color-brownie: #2a1a10;
+    --color-pinkcookies: #f06ba8;
+    --color-blueberry: #7accc8;
+    --color-creamy: #fffef0;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -134,7 +132,17 @@
   * {
     @apply border-border outline-ring/50;
   }
-  /* Turn on once Bootstrap is gone (Phase 1):
-  body { @apply bg-background text-foreground; }
-  */
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-balance;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
 }

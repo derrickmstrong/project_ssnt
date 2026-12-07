@@ -1,20 +1,18 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import Hero from '../Hero';
+import Hero from '../site/Hero';
 import Featured from '../Featured';
 import CTA from '../Cta';
 import Testimonial from '../Testimonial';
+import { useScrollTop } from '@/lib/useScrollTop';
 
 const Home = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    return () => {};
-  }, []);
+  useScrollTop();
   return (
-    <div className='mb-5'>
-      <title>Sam's Sweet and Treats</title>
+    <div>
+      <title>Sam's Sweets & Treats</title>
       <Hero />
-      <div className='container marketing'>
+      <div className='mx-auto max-w-6xl px-4'>
         <Featured />
         <CTA />
         <Testimonial />

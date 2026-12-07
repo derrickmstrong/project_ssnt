@@ -1,35 +1,37 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+
+import { Button } from '@/components/ui/button';
 import { useContent } from '../data/ContentContext';
 
+// The three (or so) featured treats under the hero.
 const Featured = () => {
   const { menu } = useContent();
+  const featured = menu.filter((item) => item.isFeatured);
+  if (!featured.length) return null;
   return (
-    <Fragment>
-      <div className='row'>
-        {menu
-          .filter((item) => item.isFeatured)
-          .map((item, index) => (
-            <div key={index} className='col-lg-4'>
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  width='200'
-                  height='200'
-                  alt=''
-                  className='img-fluid rounded-50'
-                />
-              ) : null}
-              <h2>{item.title.toUpperCase()}</h2>
-              <p>
-                <Link className='btn btn-brownie' to='/order' role='button'>
-                  Order Now
-                </Link>
-              </p>
-            </div>
-          ))}
-      </div>
-    </Fragment>
+    <section className='grid gap-10 py-14 sm:grid-cols-2 md:py-20 lg:grid-cols-3'>
+      {featured.map((item) => (
+        <div key={item.title} className='flex flex-col items-center text-center'>
+          {item.imageUrl ? (
+            <img
+              src={item.imageUrl}
+              width='200'
+              height='200'
+              alt=''
+              loading='lazy'
+              className='size-44 rounded-full object-cover shadow-md ring-4 ring-card md:size-52'
+            />
+          ) : null}
+          <h2 className='mb-4 mt-5 font-heading text-xl font-semibold tracking-wide'>
+            {item.title.toUpperCase()}
+          </h2>
+          <Button asChild className='h-10 px-6'>
+            <Link to='/order'>Order Now</Link>
+          </Button>
+        </div>
+      ))}
+    </section>
   );
 };
 

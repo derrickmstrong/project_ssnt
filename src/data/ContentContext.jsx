@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { fallback } from './fallback';
 import { fetchContent, listenForChanges, today } from './sanity';
+import Loading from '../components/site/Loading';
 
 const CACHE_KEY = 'ssnt-content-v1';
 const TIMEOUT_MS = 5000;
@@ -90,17 +91,7 @@ export const ContentProvider = ({ children }) => {
     };
   }, []);
 
-  if (!content) {
-    return (
-      <div
-        className='d-flex justify-content-center align-items-center'
-        style={{ minHeight: '100vh' }}>
-        <div className='spinner-border' role='status'>
-          <span className='sr-only'>Loading...</span>
-        </div>
-      </div>
-    );
-  }
+  if (!content) return <Loading />;
   return (
     <ContentContext.Provider value={content}>{children}</ContentContext.Provider>
   );

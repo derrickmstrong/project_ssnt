@@ -1,0 +1,97 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUp, Mail, Phone } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { useContent } from '../../data/ContentContext';
+import { NAV_LINKS } from './Header';
+import { SocialLinks, telHref } from './SiteDialogs';
+
+const footLink =
+  'text-sm text-foreground/75 no-underline transition-colors hover:text-foreground hover:underline';
+
+const Footer = () => {
+  const { settings } = useContent();
+  return (
+    <footer className='mt-16 border-t border-border bg-muted/60'>
+      <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3'>
+        <div>
+          <div className='flex items-center gap-2.5'>
+            <img
+              src={`${process.env.PUBLIC_URL}/assets/logo.png`}
+              alt=''
+              width='44'
+              height='44'
+            />
+            <span className='font-script text-3xl leading-none'>
+              {settings.businessName}
+            </span>
+          </div>
+          <p className='mb-4 mt-3 max-w-xs text-sm text-muted-foreground'>
+            A taste of happiness. Cakes, cupcakes, cookies and more, baked fresh
+            for your celebration.
+          </p>
+          <SocialLinks />
+        </div>
+
+        <nav aria-label='Footer'>
+          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>Explore</h2>
+          <ul className='m-0 flex list-none flex-col gap-2 p-0'>
+            {NAV_LINKS.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={footLink}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to='/order' className={footLink}>
+                Order Now
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>Contact</h2>
+          <ul className='m-0 flex list-none flex-col gap-2 p-0'>
+            {settings.phone ? (
+              <li className='flex items-center gap-2'>
+                <Phone className='size-4 text-muted-foreground' aria-hidden />
+                <a href={telHref(settings.phone)} className={footLink}>
+                  {settings.phone}
+                </a>
+              </li>
+            ) : null}
+            {settings.email ? (
+              <li className='flex items-center gap-2'>
+                <Mail className='size-4 text-muted-foreground' aria-hidden />
+                <a href={`mailto:${settings.email}`} className={footLink}>
+                  {settings.email}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </div>
+      </div>
+
+      <div className='border-t border-border'>
+        <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-muted-foreground'>
+          <p className='m-0'>
+            &copy; {settings.copyrightStartYear}-{new Date().getFullYear()}{' '}
+            {settings.businessName}
+          </p>
+          <Button
+            type='button'
+            variant='ghost'
+            size='sm'
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <ArrowUp aria-hidden /> Back to top
+          </Button>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

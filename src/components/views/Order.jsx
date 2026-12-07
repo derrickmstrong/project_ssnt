@@ -1,28 +1,21 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
+import { useScrollTop } from '@/lib/useScrollTop';
+import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 
 const Order = () => {
   const { settings } = useContent();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    return () => {};
-  }, []);
+  useScrollTop();
   return (
-    <div className='container my-2'>
-      <title>Order Now - Sam's Sweet and Treats</title>
-      <div className='drip'>
-        <img
-          src={`${process.env.PUBLIC_URL}/assets/drip.svg`}
-          alt='Chocolate Drip'
-        />
-      </div>
-      <div className='order-body'>
-        <h1>Order Now</h1>
+    <div className='pb-8'>
+      <title>Order Now - Sam's Sweets & Treats</title>
+      <PageHeader title='Order Now' />
+      <div className='mx-auto max-w-3xl px-4 pt-4'>
         <iframe
           title='Order form'
           src={settings.orderFormUrl}
-          style={{ width: '100%', minHeight: '1100px', border: 0 }}
+          className='min-h-[1100px] w-full rounded-2xl border border-border bg-card'
         />
       </div>
     </div>
