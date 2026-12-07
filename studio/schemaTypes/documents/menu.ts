@@ -8,6 +8,7 @@ export const menu = defineType({
   icon: ThListIcon,
   groups: [
     {name: 'items', title: 'Menu items', default: true},
+    {name: 'images', title: 'Section images'},
     {name: 'wording', title: 'Wording'},
   ],
   fields: [
@@ -18,6 +19,30 @@ export const menu = defineType({
       description:
         'Everything on the Menu page, including prices and sizes. Drag to reorder.',
       of: [defineArrayMember({type: 'menuItem'})],
+    }),
+    defineField({
+      name: 'sweetImage',
+      title: 'Image at top of Sweets',
+      type: 'image',
+      group: 'images',
+      options: {hotspot: true},
+      description: 'Optional wide banner shown above the Sweets section. Leave empty for none.',
+    }),
+    defineField({
+      name: 'treatImage',
+      title: 'Image at top of Treats',
+      type: 'image',
+      group: 'images',
+      options: {hotspot: true},
+      description: 'Optional wide banner shown above the Treats section. Leave empty for none.',
+    }),
+    defineField({
+      name: 'specialtyImage',
+      title: 'Image at top of Specialty',
+      type: 'image',
+      group: 'images',
+      options: {hotspot: true},
+      description: 'Optional wide banner shown above the Specialty section. Leave empty for none.',
     }),
     defineField({name: 'pageHeading', type: 'string', group: 'wording', initialValue: 'Menu', description: 'The big title at the top of the Menu page.'}),
     defineField({name: 'sweetHeading', title: 'Section heading: Sweets', type: 'string', group: 'wording', initialValue: 'Sweets'}),

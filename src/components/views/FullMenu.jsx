@@ -9,9 +9,9 @@ import ItemAction from '../site/ItemAction';
 import { useContent } from '../../data/ContentContext';
 
 const SECTIONS = [
-  { id: 'sweet', labelKey: 'sweetHeading', category: 'sweet' },
-  { id: 'treat', labelKey: 'treatHeading', category: 'treat' },
-  { id: 'specialty', labelKey: 'specialtyHeading', category: 'specialty' },
+  { id: 'sweet', labelKey: 'sweetHeading', imageKey: 'sweetImageUrl', category: 'sweet' },
+  { id: 'treat', labelKey: 'treatHeading', imageKey: 'treatImageUrl', category: 'treat' },
+  { id: 'specialty', labelKey: 'specialtyHeading', imageKey: 'specialtyImageUrl', category: 'specialty' },
 ];
 
 const flavorKey = (item) =>
@@ -97,16 +97,24 @@ const MenuNote = ({ heading, text }) => {
   return (
     <section
       aria-labelledby='menu-note'
-      className='relative overflow-hidden rounded-[2rem] border-2 border-dashed border-primary bg-primary/10 px-6 py-8 text-center md:px-12 md:py-12'>
-      <h2 id='menu-note' className='m-0 font-script text-4xl font-normal md:text-5xl'>
-        {heading}
-      </h2>
-      <p className='mx-auto mb-0 mt-4 max-w-xl font-heading text-xl font-medium leading-snug md:text-2xl'>
-        {first}
-      </p>
-      {rest.length ? (
-        <p className='mx-auto mb-0 mt-2 max-w-xl text-base text-muted-foreground'>{rest.join(' ')}</p>
-      ) : null}
+      className='relative overflow-hidden rounded-[2rem] bg-brownie text-creamy'>
+      <img
+        src={`${process.env.PUBLIC_URL}/assets/drip.svg`}
+        alt=''
+        aria-hidden='true'
+        className='pointer-events-none absolute -top-1 right-0 w-[520px] max-w-none select-none md:w-[640px]'
+      />
+      <div className='relative grid gap-4 px-6 pb-8 pt-24 md:grid-cols-[auto_1fr] md:items-end md:gap-12 md:px-12 md:pb-10 md:pt-20'>
+        <h2 id='menu-note' className='m-0 font-script text-5xl font-normal leading-none md:text-6xl'>
+          {heading}
+        </h2>
+        <div className='border-creamy/25 md:border-l md:pl-12'>
+          <p className='m-0 font-heading text-xl font-medium leading-snug md:text-2xl'>{first}</p>
+          {rest.length ? (
+            <p className='mb-0 mt-2 text-base text-creamy/80'>{rest.join(' ')}</p>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 };
@@ -241,11 +249,14 @@ const MenuCard = ({ item, email, hoistKey, sizesHeading }) => {
 };
 
 const SpecialtyTile = ({ item }) => (
-  <article className='rounded-3xl bg-secondary/35 p-5 md:p-6'>
+  <article className='overflow-hidden rounded-3xl bg-secondary/35'>
+    {item.imageUrl ? <img src={item.imageUrl} alt='' loading='lazy' className='aspect-[2/1] w-full object-cover' /> : null}
+    <div className='p-5 md:p-6'>
     <h3 className='m-0 font-heading text-xl font-semibold'>{item.title}</h3>
     {item.description ? (
       <p className='mb-0 mt-2 text-foreground/85'>{item.description}</p>
     ) : null}
+    </div>
   </article>
 );
 
@@ -301,6 +312,15 @@ const FullMenu = () => {
           const items = byCategory[s.id];
           return (
             <section key={s.id} id={s.id} className='scroll-mt-32'>
+              {menuText[s.imageKey] ? (
+                <img
+                  src={menuText[s.imageKey]}
+                  alt=''
+                  data-section-image={s.id}
+                  loading='lazy'
+                  className='mb-6 aspect-[3/1] w-full rounded-3xl object-cover'
+                />
+              ) : null}
               <h2 className='m-0 font-heading text-4xl font-semibold'>
                 {menuText[s.labelKey]}
               </h2>

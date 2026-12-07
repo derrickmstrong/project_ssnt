@@ -46,10 +46,12 @@ export const menuItem = defineType({
     defineField({
       name: 'price',
       type: 'string',
+      hidden: true,
       description: 'Examples: "$20/dozen", "Starting at $85/each", "Ask for a quote".',
     }),
     defineField({
       name: 'priceAction',
+      hidden: true,
       title: 'Order Button',
       type: 'string',
       description: 'What the link under the price says and does in the Price List.',
@@ -63,10 +65,11 @@ export const menuItem = defineType({
       },
       initialValue: 'order',
     }),
-    defineField({name: 'classicPrice', type: 'string', fieldset: 'tiers'}),
-    defineField({name: 'specialtyPrice', type: 'string', fieldset: 'tiers'}),
+    defineField({name: 'classicPrice', type: 'string', fieldset: 'tiers', hidden: true}),
+    defineField({name: 'specialtyPrice', type: 'string', fieldset: 'tiers', hidden: true}),
     defineField({
       name: 'sizes',
+      hidden: true,
       title: 'Size Options (optional)',
       type: 'array',
       description: 'Per-size pricing, such as 8" Round. Shown in the Price List.',
