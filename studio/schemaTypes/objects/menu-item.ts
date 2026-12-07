@@ -8,6 +8,13 @@ export const menuItem = defineType({
   icon: TagIcon,
   fieldsets: [
     {
+      name: 'orderForm',
+      title: 'Order form choices (optional)',
+      description:
+        'What customers can pick for this item in the Order form. Flavors and sizes come from the fields above and below.',
+      options: {collapsible: true, collapsed: true},
+    },
+    {
       name: 'tiers',
       title: 'Classic vs. Specialty pricing (optional)',
       description: 'Use these for items sold in two tiers, like cupcakes and cakes.',
@@ -64,6 +71,44 @@ export const menuItem = defineType({
         layout: 'radio',
       },
       initialValue: 'order',
+    }),
+    defineField({
+      name: 'rushLarge',
+      title: 'Higher rush fee',
+      type: 'boolean',
+      fieldset: 'orderForm',
+      initialValue: false,
+      description: 'Turn on for tier cakes and custom items. Rush orders including this item pay the higher rush fee (set on the Order Page).',
+    }),
+    defineField({
+      name: 'orderQuantityLabel',
+      title: 'Quantity is counted in',
+      type: 'string',
+      fieldset: 'orderForm',
+      description: 'For example "Dozen", "Quantity" or "9 x 13 Tray". Shown as the label of the quantity list.',
+    }),
+    defineField({
+      name: 'orderExtras',
+      title: 'Extra choices',
+      type: 'array',
+      fieldset: 'orderForm',
+      description: 'Extra lists for this item, such as Icing or Drizzle color.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'orderExtra',
+          fields: [
+            defineField({name: 'label', type: 'string', validation: (rule) => rule.required()}),
+            defineField({
+              name: 'options',
+              type: 'array',
+              of: [defineArrayMember({type: 'string'})],
+              validation: (rule) => rule.required().min(1),
+            }),
+          ],
+          preview: {select: {title: 'label', subtitle: 'options.0'}},
+        }),
+      ],
     }),
     defineField({name: 'classicPrice', type: 'string', fieldset: 'tiers', hidden: true}),
     defineField({name: 'specialtyPrice', type: 'string', fieldset: 'tiers', hidden: true}),

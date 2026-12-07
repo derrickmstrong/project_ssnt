@@ -40,6 +40,29 @@ export const structure: StructureResolver = (S) =>
         .child(S.documentTypeList('special').title('Monthly Specials')),
       singleton(S, 'faqPage', 'FAQ Page', HelpCircleIcon),
       singleton(S, 'contactPage', 'Contact Page', EnvelopeIcon),
+      S.listItem()
+        .title('Orders (private)')
+        .icon(BasketIcon)
+        .child(
+          S.list()
+            .title('Orders')
+            .items([
+              ['New', 'new'],
+              ['Confirmed', 'confirmed'],
+              ['Done', 'done'],
+              ['Cancelled', 'cancelled'],
+            ].map(([title, status]) =>
+              S.listItem()
+                .title(title)
+                .child(
+                  S.documentList()
+                    .title(`${title} orders`)
+                    .filter('_type == "order" && coalesce(status, "new") == $status')
+                    .params({status})
+                    .defaultOrdering([{field: 'submittedAt', direction: 'desc'}]),
+                ),
+            )),
+        ),
       singleton(S, 'orderPage', 'Order Page', BasketIcon),
       singleton(S, 'thankYouPage', 'Thank You Page', HeartIcon),
       singleton(S, 'siteSettings', 'Site Settings & Wording', CogIcon),

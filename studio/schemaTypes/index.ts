@@ -5,6 +5,7 @@ import {galleryPage} from './documents/gallery-page'
 import {menu} from './documents/menu'
 import {priceList} from './documents/price-list'
 import {faqPage} from './documents/faq-page'
+import {order} from './documents/order'
 import {thankYouPage} from './documents/thank-you-page'
 import {contactPage} from './documents/contact-page'
 import {orderPage} from './documents/order-page'
@@ -46,6 +47,7 @@ export const schemaTypes = [
   instagramConnection,
   special,
   flavor,
+  order,
   // objects
   menuItem,
   heroSlide,
