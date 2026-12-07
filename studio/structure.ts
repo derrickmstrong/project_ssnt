@@ -38,6 +38,7 @@ export const structure: StructureResolver = (S) =>
         .title('Monthly Specials')
         .icon(StarIcon)
         .child(S.documentTypeList('special').title('Monthly Specials')),
+      singleton(S, 'faqPage', 'FAQ Page', HelpCircleIcon),
       singleton(S, 'contactPage', 'Contact Page', EnvelopeIcon),
       singleton(S, 'orderPage', 'Order Page', BasketIcon),
       singleton(S, 'thankYouPage', 'Thank You Page', HeartIcon),

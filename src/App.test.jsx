@@ -8,7 +8,7 @@ import RAW from './testFixtures/sanityResponse.json';
 
 window.scrollTo = () => {};
 const mountAt = (route) => {
-  window.location.hash = route;
+  window.history.pushState({}, '', route.replace(/^#/, ''));
   return render(<App />);
 };
 
@@ -25,7 +25,7 @@ describe('with Sanity content', () => {
   });
 
   test('home', async () => {
-    const { findByText, container } = mountAt('#/');
+    const { findByText, container } = mountAt('/');
     await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     expect(container.textContent).toContain('Serving middle Georgia');
     expect(container.textContent).toContain('Super Talented');
@@ -37,11 +37,11 @@ describe('with Sanity content', () => {
     expect(text.indexOf('Follow along')).toBeLessThan(text.indexOf('Kind words'));
     expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3);
     // Every page has the Order Now call to action in the header, hero and mobile bar.
-    expect(container.querySelectorAll('a[href="#/order"]').length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelectorAll('a[href="/order"]').length).toBeGreaterThanOrEqual(3);
   });
 
   test('full menu', async () => {
-    const { findByText, container } = mountAt('#/full-menu');
+    const { findByText, container } = mountAt('/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
     expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
     expect(container.textContent).toContain('Classic $30/dozen');
@@ -53,23 +53,25 @@ describe('with Sanity content', () => {
   });
 
   test('meet sam, thank you, order, gallery', async () => {
-    let r = mountAt('#/meet-sam');
+    let r = mountAt('/meet-sam');
     await r.findByText('Meet Sam', { selector: 'h1' });
     expect(r.container.textContent).toContain('Always intrigued');
     // Photo size and edge fade come from content (defaults 45% / 25%).
     const grid = r.container.querySelector('.meet-grid');
     expect(grid.style.getPropertyValue('--fade')).toBe('10%');
     expect(grid.style.getPropertyValue('--photo-w')).toBe('45%');
+    // The whole photo is also washed back, not just its edges.
+    expect(grid.querySelector('.photo-fade-side').style.opacity).toBe('0.65');
     cleanup();
-    r = mountAt('#/thankyou');
+    r = mountAt('/thankyou');
     await r.findByText('Thank You', { selector: 'h1' });
     expect(r.container.querySelectorAll('main p').length).toBeGreaterThan(3);
     cleanup();
-    r = mountAt('#/order');
+    r = mountAt('/order');
     await waitFor(() => expect(r.container.querySelector('iframe')).not.toBeNull());
     expect(r.container.querySelector('iframe').src).toContain('jotform.com/201154754968160');
     cleanup();
-    r = mountAt('#/gallery');
+    r = mountAt('/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
     await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(22));
     fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
@@ -78,21 +80,23 @@ describe('with Sanity content', () => {
     await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(70));
     expect(r.queryByRole('button', { name: 'Show more photos' })).toBeNull();
     // The Order and Instagram tiles sit in the grid with the photos.
-    expect(r.container.querySelector('main a[href="#/order"]')).not.toBeNull();
+    expect(r.container.querySelector('main a[href="/order"]')).not.toBeNull();
     const first = r.container.querySelector('[data-gallery-tile] img');
     expect(first.src).toContain('cdn.sanity.io/images/ivv3dymp');
   });
 
   test('header, footer and contact details use settings', async () => {
-    const { findByText, container } = mountAt('#/');
+    const { findByText, container } = mountAt('/');
     await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     expect(container.querySelector('a[href="tel:2057196670"]')).not.toBeNull();
     expect(container.querySelector('footer').textContent).toContain('2015-');
     expect(container.querySelector('footer').textContent).toContain('205-719-6670');
+    expect(container.querySelector('footer a[href="/"] img')).not.toBeNull();
+    expect(container.querySelector('footer a[href="https://www.strategically-speaking.com"]').textContent).toBe('Strategically Speaking');
   });
 
   test('menu page shows sizes and pricing inline, with the decor note', async () => {
-    const { findByText, container } = mountAt('#/full-menu');
+    const { findByText, container } = mountAt('/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
     expect(container.querySelector('h1').textContent).toBe('Menu');
     expect(container.textContent).toContain('Sizes & pricing');
@@ -108,40 +112,55 @@ describe('with Sanity content', () => {
   });
 
   test('contact page shows phone, email and an order link', async () => {
-    const { findByText, container } = mountAt('#/contact');
+    const { findByText, container } = mountAt('/contact');
     await findByText('Contact', { selector: 'h1' });
     expect(container.querySelector('main a[href="tel:2057196670"]')).not.toBeNull();
     expect(container.querySelector('main a[href="mailto:orders@samsweetsandtreats.com"]')).not.toBeNull();
-    expect(container.querySelector('main a[href="#/order"]')).not.toBeNull();
+    expect(container.querySelector('main a[href="/order"]')).not.toBeNull();
+  });
+
+  test('faq page lists questions and links to contact', async () => {
+    const { findByText, container } = mountAt('/faq');
+    await findByText('FAQ', { selector: 'h1' });
+    expect(container.querySelectorAll('details').length).toBeGreaterThanOrEqual(4);
+    expect(container.textContent).toContain('How do I place an order?');
+    expect(container.querySelector('main a[href="/contact"]')).not.toBeNull();
+  });
+
+  test('unknown addresses show the 404 page with a way home', async () => {
+    const { findByText, container } = mountAt('/no-such-page');
+    await findByText('Oops, that page got eaten', { selector: 'h2' });
+    expect(container.querySelector('main a[href="/"]')).not.toBeNull();
+    expect(container.querySelector('meta[name="robots"]')?.content ?? 'noindex').toBe('noindex');
   });
 
   test('nav has Menu and Contact pages, and no Price List', async () => {
-    const { findByText, getByRole, queryByRole } = mountAt('#/');
+    const { findByText, getByRole, queryByRole } = mountAt('/');
     await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     const nav = getByRole('navigation', { name: 'Main' });
     expect(nav.textContent).toContain('Menu');
     expect(nav.textContent).not.toContain('Menu & Prices');
-    expect(nav.querySelector('a[href="#/contact"]')).not.toBeNull();
+    expect(nav.querySelector('a[href="/contact"]')).not.toBeNull();
     expect(queryByRole('button', { name: 'Price List' })).toBeNull();
   });
 
   test('mobile menu drawer lists pages and keeps Order Now in reach', async () => {
-    const { findByText, getByRole } = mountAt('#/');
+    const { findByText, getByRole } = mountAt('/');
     await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     fireEvent.click(getByRole('button', { name: 'Open menu' }));
     const drawer = await screen.findByRole('dialog');
     expect(drawer.textContent).toContain('Meet Sam');
     expect(drawer.textContent).toContain('Contact');
-    expect(drawer.querySelector('a[href="#/order"]')).not.toBeNull();
+    expect(drawer.querySelector('a[href="/order"]')).not.toBeNull();
     expect(drawer.querySelector('a[href="tel:2057196670"]')).not.toBeNull();
   });
 
   test('sticky Order bar is hidden on the order page', async () => {
-    let r = mountAt('#/gallery');
+    let r = mountAt('/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
     expect(r.container.querySelectorAll('.fixed.bottom-0').length).toBe(1);
     cleanup();
-    r = mountAt('#/order');
+    r = mountAt('/order');
     await r.findByText('Order Now', { selector: 'h1' });
     expect(r.container.querySelectorAll('.fixed.bottom-0').length).toBe(0);
   });
@@ -150,7 +169,7 @@ describe('with Sanity content', () => {
 describe('when Sanity is unreachable', () => {
   test('falls back to bundled content', async () => {
     global.fetch = vi.fn(() => Promise.reject(new Error('offline')));
-    const { findByText, container } = mountAt('#/full-menu');
+    const { findByText, container } = mountAt('/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
     expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
   });

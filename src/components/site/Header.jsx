@@ -15,6 +15,7 @@ export const useNavLinks = () => {
     { label: settings.navMenuLabel, to: '/full-menu' },
     { label: settings.navGalleryLabel, to: '/gallery' },
     { label: settings.navMeetLabel, to: '/meet-sam' },
+    { label: settings.navFaqLabel, to: '/faq' },
     { label: settings.navContactLabel, to: '/contact' },
   ];
 };

@@ -4,6 +4,7 @@ import {meetSam} from './documents/meet-sam'
 import {galleryPage} from './documents/gallery-page'
 import {menu} from './documents/menu'
 import {priceList} from './documents/price-list'
+import {faqPage} from './documents/faq-page'
 import {thankYouPage} from './documents/thank-you-page'
 import {contactPage} from './documents/contact-page'
 import {orderPage} from './documents/order-page'
@@ -21,6 +22,7 @@ export const singletonTypes = [
   'homePage',
   'menu',
   'priceList',
+  'faqPage',
   'galleryPage',
   'meetSam',
   'contactPage',
@@ -35,6 +37,7 @@ export const schemaTypes = [
   homePage,
   menu,
   priceList,
+  faqPage,
   galleryPage,
   meetSam,
   contactPage,

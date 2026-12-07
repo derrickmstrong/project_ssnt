@@ -52,6 +52,11 @@ export const fallback = {
     navMenuLabel: 'Menu',
     navGalleryLabel: 'Gallery',
     navMeetLabel: 'Meet Sam',
+    seoDescription: 'Custom cakes, cupcakes, cookies and desserts, baked fresh to order. Serving middle Georgia and surrounding areas.',
+    notFoundHeading: 'Oops, that page got eaten',
+    notFoundText: 'We could not find the page you were looking for. It may have moved, or the link might be mistyped.',
+    notFoundButton: 'Back to home',
+    navFaqLabel: 'FAQ',
     navContactLabel: 'Contact',
     announcementEnabled: false,
     announcementText: '',
@@ -66,6 +71,9 @@ export const fallback = {
       'A taste of happiness. Cakes, cupcakes, cookies and more, baked fresh for your celebration.',
     footerExploreHeading: 'Explore',
     footerContactHeading: 'Contact',
+    creditLead: 'Built by',
+    creditName: 'Strategically Speaking',
+    creditUrl: 'https://www.strategically-speaking.com',
   },
   menuText: {
     pageHeading: 'Menu',
@@ -83,6 +91,21 @@ export const fallback = {
     orderTileHeading: 'See something you love?',
     orderTileButton: 'Start an order',
     instagramTileText: 'More on Instagram',
+  },
+  faq: {
+    heading: 'FAQ',
+    intro: 'Quick answers to the things people ask most.',
+    items: [
+      { question: 'How do I place an order?', answer: 'Fill out the order form with your date, flavors and design ideas. We review it and send you a quote.' },
+      { question: 'How long until I get a quote?', answer: 'We review your order and send a final quote within 48 hours.' },
+      { question: 'Where do you serve?', answer: 'We serve middle Georgia and the surrounding areas.' },
+      { question: 'What flavors can I choose from?', answer: 'Every flavor is listed on the Menu page, along with sizes and pricing for each dessert.' },
+      { question: 'Can my treats be packaged individually?', answer: 'Yes. We offer special packaging for cupcakes, cookies and pretzel rods. Mention it during your consultation. Additional charges apply.' },
+      { question: 'Do you offer cake tastings?', answer: 'Yes. Request a tasting from the Menu page and we will schedule a time with you.' },
+    ],
+    ctaHeading: 'Still have a question?',
+    ctaBody: 'Reach out and we will be happy to help.',
+    ctaButton: 'Contact us',
   },
   contact: {
     heading: 'Contact',
@@ -170,11 +193,15 @@ export const fallback = {
     photoUrl: asset('about.jpg'),
     photoFocus: '42% 44%',
     photoFadePercent: 10,
+    photoOpacityPercent: 65,
+    photoVerticalPercent: 80,
     photoWidthPercent: 45,
     primaryButtonText: 'Order something sweet',
     secondaryButtonText: 'See the menu',
-    bio:
-      'Always intrigued by desserts and the details of a cake, I have had the dream of baking and designing cakes; a dream I have only share with a selected few. But, how can one go into a baking business not baking on a normal basis and have never touched fondant? Invest in classes!!! Taking Wilton classes at JoAnn Craft Store is where the fun began. My biggest test was baking my niece’s birthday cake in 2016 (Monster High Cake). The cake tasted as good as it looked and at that moment, I knew this is what I was called to do. Even with working a full time job, I learned how to balance the two (banking and baking) and still get the job done. In November 2017, I took the Cottage Food Course in order to bake from home and received my certificate in December 2017. With the help and support of friends and family, I have committed myself to building my brand: A brand of bringing a smile and happiness to everyone who loves desserts. So, welcome to Sam’s Sweets & Treats, where we bring you “A Taste of Happiness”.',
+    intro:
+      'Always intrigued by desserts and the details of a cake, I have had the dream of baking and designing cakes; a dream I have only share with a selected few. But, how can one go into a baking business not baking on a normal basis and have never touched fondant? Invest in classes!!!',
+    body:
+      'Taking Wilton classes at JoAnn Craft Store is where the fun began. My biggest test was baking my niece’s birthday cake in 2016 (Monster High Cake). The cake tasted as good as it looked and at that moment, I knew this is what I was called to do.\n\nEven with working a full time job, I learned how to balance the two (banking and baking) and still get the job done. In November 2017, I took the Cottage Food Course in order to bake from home and received my certificate in December 2017. With the help and support of friends and family, I have committed myself to building my brand: A brand of bringing a smile and happiness to everyone who loves desserts.\n\nSo, welcome to Sam’s Sweets & Treats, where we bring you “A Taste of Happiness”.',
   },
   thankYou: {
     heading: 'Thank You',

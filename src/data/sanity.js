@@ -9,9 +9,9 @@ export const QUERY = `{
     businessName, email, phone, facebookUrl, instagramUrl,
     orderFormUrl, priceListNote,
     announcementEnabled, announcementText, announcementLinkText, announcementLinkUrl, announcementTone, copyrightStartYear,
-    orderButtonLabel, navMenuLabel, navGalleryLabel, navMeetLabel, navContactLabel,
+    orderButtonLabel, navMenuLabel, navGalleryLabel, navMeetLabel, seoDescription, notFoundHeading, notFoundText, notFoundButton, navFaqLabel, navContactLabel,
     specialsBarText, specialsDialogTitle, quoteLinkText, scheduleLinkText,
-    footerTagline, footerExploreHeading, footerContactHeading
+    footerTagline, footerExploreHeading, footerContactHeading, creditLead, creditName, creditUrl
   },
   "menuText": *[_id == "menu"][0]{
     pageHeading, sweetHeading, treatHeading, specialtyHeading,
@@ -27,6 +27,7 @@ export const QUERY = `{
     orderCardHeading, orderCardBody, orderCardButton, menuLinkLead, menuLinkText
   },
   "orderPage": *[_id == "orderPage"][0]{heading, intro},
+  "faq": *[_id == "faqPage"][0]{heading, intro, ctaHeading, ctaBody, ctaButton, "items": items[]{question, answer}},
   "menu": *[_id == "menu"][0].items[]{
     title, category, snippet, description, price, priceAction,
     classicPrice, specialtyPrice, "sizes": sizes[]{label, price},
@@ -58,9 +59,9 @@ export const QUERY = `{
     testimonialsHeading
   },
   "meetSam": *[_id == "meetSam"][0]{
-    heading, bio, "photoUrl": photo.asset->url,
+    heading, intro, body, bio, "photoUrl": photo.asset->url,
     "photoHotspot": photo.hotspot{x, y},
-    photoFadePercent, photoWidthPercent, primaryButtonText, secondaryButtonText
+    photoFadePercent, photoOpacityPercent, photoVerticalPercent, photoWidthPercent, primaryButtonText, secondaryButtonText
   },
   "thankYou": *[_id == "thankYouPage"][0]{heading, body, homeButtonText, galleryButtonText},
   "specials": *[_type == "special" && startDate <= $today && endDate >= $today]
@@ -97,6 +98,10 @@ const shape = (raw) => {
   if (raw.galleryText) out.galleryText = compact(raw.galleryText);
   if (raw.contact) out.contact = compact(raw.contact);
   if (raw.orderPage) out.orderPage = compact(raw.orderPage);
+  if (raw.faq) {
+    out.faq = compact(raw.faq);
+    if (!(raw.faq.items || []).length) delete out.faq.items;
+  }
   if (raw.menu && raw.menu.length) {
     out.menu = raw.menu.map((m) => ({
       ...m,
