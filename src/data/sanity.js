@@ -30,7 +30,7 @@ export const QUERY = `{
     heading, intro, phoneLabel, emailLabel, socialLabel, socialHeading,
     orderCardHeading, orderCardBody, orderCardButton, menuLinkLead, menuLinkText
   },
-  "orderPage": *[_id == "orderPage"][0]{heading, intro, quantityOptions, tableSetupFee, timeStartHour, timeEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, "deliveryZones": deliveryZones[]{label, fee, startingAt, zip}, ${ORDER_FORM_FIELDS}},
+  "orderPage": *[_id == "orderPage"][0]{heading, intro, quantityOptions, tableSetupFee, weekdayStartHour, weekdayEndHour, weekendStartHour, weekendEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, "deliveryZones": deliveryZones[]{label, fee, startingAt, zip}, ${ORDER_FORM_FIELDS}},
   "faq": *[_id == "faqPage"][0]{heading, intro, ctaHeading, ctaBody, ctaButton, "items": items[]{question, answer}},
   "menu": *[_id == "menu"][0].items[]{
     title, category, snippet, description, price, priceAction,
@@ -103,7 +103,7 @@ const shape = (raw) => {
   if (raw.galleryText) out.galleryText = compact(raw.galleryText);
   if (raw.contact) out.contact = compact(raw.contact);
   if (raw.orderPage) {
-    const { heading, intro, quantityOptions, deliveryZones, tableSetupFee, timeStartHour, timeEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, ...rest } = raw.orderPage;
+    const { heading, intro, quantityOptions, deliveryZones, tableSetupFee, weekdayStartHour, weekdayEndHour, weekendStartHour, weekendEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, ...rest } = raw.orderPage;
     const formText = {};
     Object.keys(ORDER_FORM_TEXT).forEach((k) => {
       if (rest[`form_${k}`]) formText[k] = rest[`form_${k}`];
@@ -113,9 +113,7 @@ const shape = (raw) => {
     if (quantityOptions && quantityOptions.length) out.orderPage.quantityOptions = quantityOptions.filter(Boolean);
     if (deliveryZones && deliveryZones.length) out.orderPage.deliveryZones = deliveryZones.filter((z) => z && z.label);
     if (typeof tableSetupFee === 'number') out.orderPage.tableSetupFee = tableSetupFee;
-    if (typeof timeStartHour === 'number') out.orderPage.timeStartHour = timeStartHour;
-    if (typeof timeEndHour === 'number') out.orderPage.timeEndHour = timeEndHour;
-    Object.entries({ standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep }).forEach(([k, v]) => {
+    Object.entries({ weekdayStartHour, weekdayEndHour, weekendStartHour, weekendEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep }).forEach(([k, v]) => {
       if (typeof v === 'number') out.orderPage[k] = v;
     });
   }

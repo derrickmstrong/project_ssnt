@@ -15,7 +15,7 @@ import { useContent } from '../../data/ContentContext';
 import { orderFormDefaults } from '../../data/orderFormText';
 import { ZIP_MILES } from '../../data/deliveryZips';
 import { RUSH_FEE, RUSH_FEE_LARGE, RUSH_MIN_DAYS, STANDARD_LEAD_BUSINESS_DAYS } from '../../data/orderOptions';
-import { buildSummary, deliveryQuote, isoDate, money, orderTiming, timeSlots } from '../../lib/orderPricing';
+import { buildSummary, deliveryQuote, hoursForDate, isoDate, money, orderTiming, timeSlots } from '../../lib/orderPricing';
 
 const blankLine = () => ({ id: Math.random().toString(36).slice(2), item: '', quantity: '', size: '', flavor: '', extras: {}, design: '' });
 
@@ -108,6 +108,8 @@ const OrderForm = ({ endpoint }) => {
     const m = menu.find((x) => x.title === itemName);
     return { classic: (m && m.flavors) || [], specialty: (m && m.specialtyFlavors) || [] };
   };
+  // Preferred times depend on the day: weekday and weekend hours are set in Sanity.
+  const slotsFor = (iso) => { const h = hoursForDate(iso, orderPage); return timeSlots(h.start, h.end); };
   const invalid = (k) => (bad.includes(k) ? true : undefined);
 
   const couponEndpoint = endpoint ? endpoint.replace(/\/order\/?$/, '/coupon') : '';
@@ -334,11 +336,11 @@ const OrderForm = ({ endpoint }) => {
       <Section title={t.eventHeading}>
         <div className='grid gap-4 sm:grid-cols-2'>
           <Field id='of-date' label={t.date} required>
-            {text('of-date', 'date', { type: 'date', required: true, min: isoDate(earliest) })}
+            {text('of-date', 'date', { type: 'date', required: true, min: isoDate(earliest), onChange: (e) => { const date = e.target.value; setValues((s) => ({ ...s, date, time: slotsFor(date).includes(s.time) ? s.time : '' })); } })}
           </Field>
           <Field id='of-time' label={t.time} required>
             <Pick id='of-time' value={values.time} onChange={(v) => setValues((s) => ({ ...s, time: v }))} placeholder={t.chooseTime} name='time' invalid={invalid('time')}>
-              <Options list={timeSlots(orderPage.timeStartHour, orderPage.timeEndHour)} />
+              <Options list={slotsFor(values.date)} />
             </Pick>
           </Field>
         </div>

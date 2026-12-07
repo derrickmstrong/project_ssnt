@@ -31,6 +31,17 @@ export const timeSlots = (startHour = 8, endHour = 20) => {
   return out;
 };
 
+// Preferred-time hours for a date: weekdays (Mon-Fri) and weekends (Sat-Sun) can differ.
+// `page` holds weekdayStartHour/EndHour and weekendStartHour/EndHour (from Sanity).
+// With no date yet, the weekday hours are used.
+export const hoursForDate = (iso, page = {}) => {
+  const d = parseISO(iso);
+  const weekend = d && (d.getDay() === 0 || d.getDay() === 6);
+  return weekend
+    ? { start: page.weekendStartHour ?? 12, end: page.weekendEndHour ?? 18 }
+    : { start: page.weekdayStartHour ?? 18, end: page.weekdayEndHour ?? 20 };
+};
+
 const parseISO = (iso) => {
   const [y, m, d] = String(iso || '').split('-').map(Number);
   return y && m && d ? new Date(y, m - 1, d) : null;

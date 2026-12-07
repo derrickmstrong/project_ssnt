@@ -29,5 +29,8 @@ export const RUSH_MIN_DAYS = 3; // rush orders: no earlier than this many days o
 export const RUSH_FEE = 50;
 export const RUSH_FEE_LARGE = 150; // tier cakes and custom items
 export const RUSH_LARGE_ITEMS = ['Tier Cakes', 'Custom Cakes'];
-export const TIME_START_HOUR = 8; // 8 AM
-export const TIME_END_HOUR = 20; // 8 PM
+// Preferred pickup/delivery times, in whole hours (24-hour clock).
+export const WEEKDAY_START_HOUR = 18; // Mon-Fri 6 PM
+export const WEEKDAY_END_HOUR = 20; // to 8 PM
+export const WEEKEND_START_HOUR = 12; // Sat-Sun 12 PM
+export const WEEKEND_END_HOUR = 18; // to 6 PM

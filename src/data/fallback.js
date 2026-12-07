@@ -3,7 +3,7 @@
 import { products } from './products';
 import { cta } from './cta';
 import { orderFormDefaults } from './orderFormText';
-import { ORDER_OPTIONS, QUANTITY_OPTIONS, DELIVERY_ZONES, TABLE_SETUP_FEE, TIME_START_HOUR, TIME_END_HOUR, STANDARD_LEAD_BUSINESS_DAYS, RUSH_MIN_DAYS, RUSH_FEE, RUSH_FEE_LARGE, RUSH_LARGE_ITEMS } from './orderOptions';
+import { ORDER_OPTIONS, QUANTITY_OPTIONS, DELIVERY_ZONES, TABLE_SETUP_FEE, WEEKDAY_START_HOUR, WEEKDAY_END_HOUR, WEEKEND_START_HOUR, WEEKEND_END_HOUR, STANDARD_LEAD_BUSINESS_DAYS, RUSH_MIN_DAYS, RUSH_FEE, RUSH_FEE_LARGE, RUSH_LARGE_ITEMS } from './orderOptions';
 import { images } from './images';
 
 const asset = (file) => `${process.env.PUBLIC_URL}/assets/${file}`;
@@ -126,7 +126,7 @@ export const fallback = {
     menuLinkLead: 'Just browsing?',
     menuLinkText: 'See the menu',
   },
-  orderPage: { heading: 'Order Now', intro: '', formText: orderFormDefaults, quantityOptions: QUANTITY_OPTIONS, deliveryZones: DELIVERY_ZONES, tableSetupFee: TABLE_SETUP_FEE, timeStartHour: TIME_START_HOUR, timeEndHour: TIME_END_HOUR, standardLeadDays: STANDARD_LEAD_BUSINESS_DAYS, rushMinDays: RUSH_MIN_DAYS, rushFee: RUSH_FEE, rushFeeLarge: RUSH_FEE_LARGE },
+  orderPage: { heading: 'Order Now', intro: '', formText: orderFormDefaults, quantityOptions: QUANTITY_OPTIONS, deliveryZones: DELIVERY_ZONES, tableSetupFee: TABLE_SETUP_FEE, weekdayStartHour: WEEKDAY_START_HOUR, weekdayEndHour: WEEKDAY_END_HOUR, weekendStartHour: WEEKEND_START_HOUR, weekendEndHour: WEEKEND_END_HOUR, standardLeadDays: STANDARD_LEAD_BUSINESS_DAYS, rushMinDays: RUSH_MIN_DAYS, rushFee: RUSH_FEE, rushFeeLarge: RUSH_FEE_LARGE },
   menu,
   gallery: images,
   home: {

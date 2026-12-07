@@ -34,7 +34,7 @@ const fillRequired = (container) => {
   type('Phone number', '2055551234');
   type('Email', 'ada@example.com');
   type('Date needed', '2027-01-15');
-  fireEvent.change(container.querySelector('select[name="time"]'), { target: { value: '10:00 AM' } });
+  fireEvent.change(container.querySelector('select[name="time"]'), { target: { value: '6:00 PM' } });
   const select = container.querySelector('[data-order-line] select');
   const first = select.options[1].value;
   fireEvent.change(select, { target: { value: first } });
