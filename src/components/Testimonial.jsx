@@ -4,7 +4,7 @@ import { useContent } from '../data/ContentContext';
 import { Marquee, Reveal } from './home/motion';
 
 // What customers say: a slow, endless scroll of quote cards (pauses on hover).
-const Testimonial = () => {
+const Testimonial = ({ dark = false }) => {
   const {
     home: { testimonials, testimonialsHeading },
   } = useContent();
@@ -14,7 +14,7 @@ const Testimonial = () => {
   return (
     <section className='overflow-hidden py-10 md:py-14'>
       <Reveal>
-        <h2 className='mb-8 mt-0 px-4 text-center font-heading text-3xl font-semibold md:text-4xl'>
+        <h2 className={`mb-8 mt-0 px-4 text-center font-heading text-3xl font-semibold md:text-4xl ${dark ? 'text-creamy' : ''}`}>
           {testimonialsHeading}
         </h2>
       </Reveal>

@@ -5,8 +5,8 @@ export const cta = [
     byline_link: '/order',
     message:
       'Our desserts range from cakes, cupcakes, lemon squares, and so much more. We take orders for parties, weddings, baby showers, and all other special occasions. All of our desserts are baked fresh and upon request, to ensure the best quality of the product.  And to top it off, we’re focused on the essential values and commitment to you…our customer, which is our main ingredient for success.',
-    image: 'logo2.png',
-    alt: 'Logo Image',
+    image: '',
+    alt: '',
     order_1: 'order-md-1',
     order_2: 'order-md-2',
   },
@@ -28,7 +28,7 @@ export const cta = [
   //   message:
   //     'Need to bring something special to Thanksgiving dinner?  Order your favorite pound cake and share with the family.',
   //   image: 'logo.png',
-  //   alt: 'Logo Image',
+  //   alt: '',
   //   order_1: 'order-md-2',
   //   order_2: 'order-md-1',
   // }
