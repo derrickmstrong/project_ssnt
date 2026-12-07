@@ -1,3 +1,4 @@
+import Announcement from './Announcement';
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
@@ -29,6 +30,7 @@ const Header = () => {
 
   return (
     <header className='contents'>
+      <Announcement />
       {hasSpecials ? (
         <button
           type='button'

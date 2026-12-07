@@ -14,14 +14,14 @@ export const homePage = defineType({
       description: 'Which Home page design visitors see.',
       options: {
         list: [
-          {title: '1. Collage', value: 'collage'},
-          {title: '2. Cinematic', value: 'cinematic'},
-          {title: '3. Menu first', value: 'menu-first'},
-          {title: '4. Storybook', value: 'storybook'},
+          {title: '1. Cinematic', value: 'cinematic'},
+          {title: '2. Marquee', value: 'marquee'},
+          {title: '3. Scrapbook', value: 'scrapbook'},
+          {title: '4. Scroll story', value: 'scroll'},
         ],
         layout: 'radio',
       },
-      initialValue: 'collage',
+      initialValue: 'cinematic',
     }),
     defineField({
       name: 'showLayoutPicker',

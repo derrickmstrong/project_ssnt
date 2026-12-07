@@ -32,10 +32,10 @@ describe('with Sanity content', () => {
     // Four layouts to choose from; the picker switches between them.
     const picker = container.querySelector('[aria-label="Home page layout"]');
     expect(picker.querySelectorAll('button').length).toBe(4);
+    // The default (Cinematic) layout has the slide carousel beside the headline.
+    expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3);
     fireEvent.click(picker.querySelectorAll('button')[2]);
-    await waitFor(() =>
-      expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3)
-    );
+    await waitFor(() => expect(container.textContent).toContain('Serving middle Georgia'));
     localStorage.clear();
     // Every page has the Order Now call to action in the header, hero and mobile bar.
     expect(container.querySelectorAll('a[href="#/order"]').length).toBeGreaterThanOrEqual(3);
@@ -47,6 +47,10 @@ describe('with Sanity content', () => {
     expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
     expect(container.textContent).toContain('Classic $30/dozen');
     expect(container.textContent).toContain('Lemon Squares');
+    // The note lives in its own section at the bottom of the page.
+    const note = container.querySelector('#menu-note');
+    expect(note.textContent).toContain('Good to know');
+    expect(container.querySelector('main').lastElementChild.contains(note)).toBe(true);
   });
 
   test('meet sam, thank you, order, gallery', async () => {

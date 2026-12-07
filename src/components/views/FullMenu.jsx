@@ -273,15 +273,6 @@ const FullMenu = () => {
       </div>
 
       <div className='mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-8'>
-        {settings.priceListNote ? (
-          <div className='flex max-w-2xl items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
-            <Info className='mt-0.5 size-4 shrink-0 text-foreground' aria-hidden />
-            <div>
-              <Paragraphs text={settings.priceListNote} className='m-0' />
-            </div>
-          </div>
-        ) : null}
-
         {shown.map((s) => {
           const items = byCategory[s.id];
           return (
@@ -315,6 +306,16 @@ const FullMenu = () => {
             </section>
           );
         })}
+
+        {settings.priceListNote ? (
+          <section aria-labelledby='menu-note' className='rounded-3xl border border-border bg-muted/60 p-6 md:p-8'>
+            <h2 id='menu-note' className='m-0 flex items-center gap-2 font-heading text-2xl font-semibold'>
+              <Info className='size-5 shrink-0' aria-hidden />
+              {menuText.noteHeading}
+            </h2>
+            <Paragraphs text={settings.priceListNote} className='mb-0 mt-3 max-w-2xl text-muted-foreground' />
+          </section>
+        ) : null}
       </div>
     </Page>
   );

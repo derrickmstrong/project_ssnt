@@ -31,6 +31,7 @@ export const menu = defineType({
       group: 'wording',
       description: 'Optional. Leave empty to use "Choose any for our cupcakes and cakes." (built from the items that share the list).',
     }),
+    defineField({name: 'noteHeading', title: 'Note heading (bottom of page)', type: 'string', group: 'wording', initialValue: 'Good to know'}),
     defineField({name: 'sizesHeading', title: 'Sizes heading', type: 'string', group: 'wording', initialValue: 'Sizes & pricing'}),
   ],
   preview: {prepare: () => ({title: 'Menu'})},

@@ -7,14 +7,15 @@ const API_VERSION = '2025-01-01';
 export const QUERY = `{
   "settings": *[_id == "siteSettings"][0]{
     businessName, email, phone, facebookUrl, instagramUrl,
-    orderFormUrl, priceListNote, copyrightStartYear,
+    orderFormUrl, priceListNote,
+    announcementEnabled, announcementText, announcementLinkText, announcementLinkUrl, announcementTone, copyrightStartYear,
     orderButtonLabel, navMenuLabel, navGalleryLabel, navMeetLabel, navContactLabel,
     specialsBarText, specialsDialogTitle, quoteLinkText, scheduleLinkText,
     footerTagline, footerExploreHeading, footerContactHeading
   },
   "menuText": *[_id == "menu"][0]{
     pageHeading, sweetHeading, treatHeading, specialtyHeading,
-    flavorsHeading, flavorsNote, sizesHeading
+    flavorsHeading, flavorsNote, sizesHeading, noteHeading
   },
   "galleryText": *[_id == "galleryPage"][0]{
     heading, intro, orderTileHeading, orderTileButton, instagramTileText

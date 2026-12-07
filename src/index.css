@@ -139,3 +139,25 @@
     }
   }
 }
+
+/* ---- Motion helpers (Home page) ---- */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-12px) rotate(var(--r, 0deg)); } }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.marquee-track { animation: marquee var(--dur, 40s) linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.floaty { animation: floaty 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
+.bob { animation: bob 1.8s ease-in-out infinite; }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal-left { transform: translateX(-48px); }
+.reveal-right { transform: translateX(48px); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto !important; }
+  .marquee-track, .rise, .floaty, .kenburns, .bob { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
