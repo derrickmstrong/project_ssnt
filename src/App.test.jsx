@@ -68,8 +68,8 @@ describe('with Sanity content', () => {
     expect(r.container.querySelectorAll('main p').length).toBeGreaterThan(3);
     cleanup();
     r = mountAt('/order');
-    await waitFor(() => expect(r.container.querySelector('iframe')).not.toBeNull());
-    expect(r.container.querySelector('iframe').src).toContain('jotform.com/201154754968160');
+    await waitFor(() => expect(r.container.querySelector('form')).not.toBeNull());
+    expect(r.container.querySelector('iframe')).toBeNull();
     cleanup();
     r = mountAt('/gallery');
     await r.findByText('Gallery', { selector: 'h1' });

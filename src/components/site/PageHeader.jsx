@@ -9,7 +9,7 @@ const PageHeader = ({ title, children, dripBehind = false, noDrip = false }) => 
       src={`${process.env.PUBLIC_URL}/assets/drip.svg`}
       alt=''
       aria-hidden='true'
-      className={`pointer-events-none absolute right-0 top-0 ${dripBehind ? '-z-10' : 'z-20'} w-[560px] max-w-none select-none sm:w-[820px] lg:w-[1150px] xl:w-[1350px]`}
+      className={`pointer-events-none absolute right-0 top-0 ${dripBehind ? 'z-10' : 'z-20'} w-[560px] max-w-none select-none sm:w-[820px] lg:w-[1150px] xl:w-[1350px]`}
     />}
     <div className='mx-auto max-w-6xl px-4 pb-6 pt-10 md:pb-8 md:pt-14'>
       <h1 className='m-0 font-script text-6xl font-normal leading-tight text-foreground md:text-8xl'>
