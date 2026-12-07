@@ -60,14 +60,6 @@ const MobileMenu = ({ links, onOpenDialog }) => {
               <button
                 type='button'
                 className={itemClass}
-                onClick={() => openDialog('prices')}>
-                Price List
-              </button>
-            </li>
-            <li>
-              <button
-                type='button'
-                className={itemClass}
                 onClick={() => openDialog('contact')}>
                 Contact
               </button>

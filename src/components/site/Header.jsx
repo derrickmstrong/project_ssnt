@@ -8,7 +8,7 @@ import MobileMenu from './MobileMenu';
 import SiteDialogs from './SiteDialogs';
 
 export const NAV_LINKS = [
-  { label: 'Menu', to: '/full-menu' },
+  { label: 'Menu & Prices', to: '/full-menu' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Meet Sam', to: '/meet-sam' },
 ];
@@ -59,14 +59,6 @@ const Header = () => {
                 </NavLink>
               </li>
             ))}
-            <li>
-              <button
-                type='button'
-                className={linkClass}
-                onClick={() => setDialog('prices')}>
-                Price List
-              </button>
-            </li>
             <li>
               <button
                 type='button'

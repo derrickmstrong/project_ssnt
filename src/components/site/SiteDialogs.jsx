@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useContent } from '../../data/ContentContext';
-import PriceList from './PriceList';
 import Specials from './Specials';
 
 const asset = (file) => `${process.env.PUBLIC_URL}/assets/${file}`;
@@ -70,8 +69,8 @@ const ContactBody = ({ onClose }) => {
   );
 };
 
-// The three popups opened from the header, drawer, footer and announcement bar.
-// `open` is 'contact' | 'prices' | 'specials' | null.
+// The popups opened from the header, drawer and announcement bar.
+// `open` is 'contact' | 'specials' | null.
 const SiteDialogs = ({ open, onClose }) => {
   const close = (isOpen) => {
     if (!isOpen) onClose();
@@ -88,18 +87,6 @@ const SiteDialogs = ({ open, onClose }) => {
             </DialogDescription>
           </DialogHeader>
           <ContactBody onClose={onClose} />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={open === 'prices'} onOpenChange={close}>
-        <DialogContent className={content}>
-          <DialogHeader>
-            <DialogTitle className='font-heading text-xl'>Price List</DialogTitle>
-            <DialogDescription>
-              Starting prices for our most popular treats.
-            </DialogDescription>
-          </DialogHeader>
-          <PriceList onNavigate={onClose} />
         </DialogContent>
       </Dialog>
 

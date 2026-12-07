@@ -70,13 +70,15 @@ describe('with Sanity content', () => {
     expect(container.querySelector('footer').textContent).toContain('205-719-6670');
   });
 
-  test('price list opens in a dialog and renders sizes', async () => {
-    const { findByText, getAllByRole } = mountAt('#/');
-    await findByText('Welcome to SS&T');
-    fireEvent.click(getAllByRole('button', { name: 'Price List' })[0]);
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(await screen.findByText('8" Round')).toBeInTheDocument();
-    expect(screen.getByText(/Additional fees apply for decor/)).toBeInTheDocument();
+  test('menu page shows sizes and pricing inline, with the decor note', async () => {
+    const { findByText, container } = mountAt('#/full-menu');
+    await findByText('Key Lime Supreme', { selector: 'h3' });
+    expect(container.textContent).toContain('Sizes & pricing');
+    expect(container.textContent).toContain('8" Round');
+    expect(container.textContent).toContain('Starting at $65 Classic / $85 Specialty');
+    expect(container.textContent).toContain('Additional fees apply for decor');
+    // There is no separate Price List any more.
+    expect(screen.queryByRole('button', { name: 'Price List' })).toBeNull();
   });
 
   test('contact dialog shows phone and email', async () => {
@@ -93,7 +95,7 @@ describe('with Sanity content', () => {
     fireEvent.click(getByRole('button', { name: 'Open menu' }));
     const drawer = await screen.findByRole('dialog');
     expect(drawer.textContent).toContain('Meet Sam');
-    expect(drawer.textContent).toContain('Price List');
+    expect(drawer.textContent).toContain('Menu & Prices');
     expect(drawer.querySelector('a[href="#/order"]')).not.toBeNull();
     expect(drawer.querySelector('a[href="tel:2057196670"]')).not.toBeNull();
   });
