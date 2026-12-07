@@ -20,7 +20,7 @@ const Section = ({title, children}: {title: string; children: ReactNode}) => (
 )
 
 const rows: [string, string, string][] = [
-  ['Change a price', 'Full Menu & Price List', 'Click the item, change the price, then Publish.'],
+  ['Change a price', 'Prices', 'Every menu item is listed by section. Change the price, then Publish.'],
   [
     'Add a flavor to a menu item',
     'Full Menu & Price List',

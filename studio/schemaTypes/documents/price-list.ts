@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {TagIcon} from '@sanity/icons/Tag'
+import {PriceEditor} from '../../components/PriceEditor'
 
 // One place for every price on the Menu page. Each row is matched to a menu item
 // by its name, so the owner updates prices here and never has to open the items.
@@ -13,8 +14,9 @@ export const priceList = defineType({
       name: 'entries',
       title: 'Prices',
       type: 'array',
+      components: {input: PriceEditor},
       description:
-        'One row per menu item. The "Menu item" name must match the item name on the Menu document. A row here replaces any price typed on the item itself.',
+        'Every menu item is listed below by section. Type the prices, then Publish. One row per menu item. The "Menu item" name must match the item name on the Menu document. A row here replaces any price typed on the item itself.',
       of: [
         defineArrayMember({
           type: 'object',
