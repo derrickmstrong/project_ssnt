@@ -37,8 +37,8 @@ describe('with Sanity content', () => {
   test('full menu', async () => {
     const { findByText, container } = mountAt('#/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
-    expect(container.textContent).toContain('Classic Cake Flavors:');
-    expect(container.textContent).toContain('Classic: $30/dozen');
+    expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
+    expect(container.textContent).toContain('Classic $30/dozen');
     expect(container.textContent).toContain('Lemon Squares');
   });
 
@@ -57,9 +57,14 @@ describe('with Sanity content', () => {
     cleanup();
     r = mountAt('#/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
-    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(24));
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(22));
     fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
-    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(48));
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(46));
+    fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(70));
+    expect(r.queryByRole('button', { name: 'Show more photos' })).toBeNull();
+    // The Order and Instagram tiles sit in the grid with the photos.
+    expect(r.container.querySelector('main a[href="#/order"]')).not.toBeNull();
     const first = r.container.querySelector('[data-gallery-tile] img');
     expect(first.src).toContain('cdn.sanity.io/images/ivv3dymp');
   });
@@ -75,9 +80,14 @@ describe('with Sanity content', () => {
   test('menu page shows sizes and pricing inline, with the decor note', async () => {
     const { findByText, container } = mountAt('#/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
+    expect(container.querySelector('h1').textContent).toBe('Menu');
     expect(container.textContent).toContain('Sizes & pricing');
     expect(container.textContent).toContain('8" Round');
-    expect(container.textContent).toContain('Starting at $65 Classic / $85 Specialty');
+    expect(container.textContent).toContain('$65');
+    expect(container.textContent).toContain('$85');
+    // Identical flavor lists are shown once, in a Flavors panel.
+    expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
+    expect(container.textContent.match(/Key Lime Surprise/g).length).toBe(1);
     expect(container.textContent).toContain('Additional fees apply for decor');
     // There is no separate Price List any more.
     expect(screen.queryByRole('button', { name: 'Price List' })).toBeNull();
@@ -128,6 +138,6 @@ describe('when Sanity is unreachable', () => {
     global.fetch = vi.fn(() => Promise.reject(new Error('offline')));
     const { findByText, container } = mountAt('#/full-menu');
     await findByText('Key Lime Supreme', { selector: 'h3' });
-    expect(container.textContent).toContain('Classic Cake Flavors:');
+    expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
   });
 });

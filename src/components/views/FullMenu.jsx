@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Info } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useScrollTop } from '@/lib/useScrollTop';
 import Paragraphs from '../Paragraphs';
 import Page from '../site/Page';
@@ -15,85 +15,212 @@ const SECTIONS = [
   { id: 'specialty', label: 'Specialty', category: 'specialty' },
 ];
 
-const Price = ({ item }) => {
-  if (item.classicPrice) {
-    return (
-      <div className='text-sm font-semibold sm:text-right'>
-        <div>Classic: {item.classicPrice}</div>
-        <div>Specialty: {item.specialtyPrice}</div>
-      </div>
-    );
-  }
-  if (!item.price) return null;
-  return <div className='text-sm font-semibold sm:text-right'>{item.price}</div>;
+const flavorKey = (item) =>
+  `${item.flavors.join('|')}||${item.specialtyFlavors.join('|')}`;
+
+// When several items offer exactly the same flavors (cupcakes and cakes do),
+// show that list once in a Flavors panel instead of repeating it on each card.
+const findSharedFlavors = (items) => {
+  const groups = new Map();
+  items.forEach((item) => {
+    if (!item.flavors.length) return;
+    const key = flavorKey(item);
+    groups.set(key, [...(groups.get(key) || []), item]);
+  });
+  const best = [...groups.entries()]
+    .filter(([, group]) => group.length > 1)
+    .sort((a, b) => b[1].length - a[1].length)[0];
+  if (!best) return null;
+  const [key, group] = best;
+  return {
+    key,
+    titles: group.map((i) => i.title),
+    flavors: group[0].flavors,
+    specialtyFlavors: group[0].specialtyFlavors,
+  };
 };
 
-const Details = ({ item }) => {
-  const line = 'm-0 text-muted-foreground';
-  const label = 'font-semibold text-foreground';
-  if (item.specialtyFlavors.length) {
-    return (
-      <div className='mt-3 flex flex-col gap-2'>
-        <p className={line}>
-          <span className={label}>Classic Cake Flavors:</span>{' '}
-          {item.flavors.join(', ')}
-        </p>
-        <p className={line}>
-          <span className={label}>Specialty Cake Flavors:</span>{' '}
-          {item.specialtyFlavors.join(', ')}
-        </p>
-      </div>
+// Highlights the jump-bar button for the section being read.
+const useActiveSection = (ids) => {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const seen = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) =>
+          e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)
+        );
+        const first = ids.find((id) => seen.has(id));
+        if (first) setActive(first);
+      },
+      { rootMargin: '-25% 0px -55% 0px' }
     );
-  }
-  if (item.flavors.length) {
-    return (
-      <p className={`${line} mt-3`}>
-        <span className={label}>Flavors:</span> {item.flavors.join(', ')}
-      </p>
-    );
-  }
-  if (item.category !== 'sweet' && item.description) {
-    return <p className={`${line} mt-3`}>{item.description}</p>;
-  }
-  return null;
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+};
+
+const Pills = ({ label, items, tone }) => (
+  <div>
+    <p className='m-0 mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+      {label}
+    </p>
+    <ul className='m-0 flex list-none flex-wrap gap-1.5 p-0'>
+      {items.map((flavor) => (
+        <li
+          key={flavor}
+          className={cn(
+            'rounded-full border px-3 py-1 text-sm text-foreground',
+            tone === 'specialty'
+              ? 'border-primary bg-primary/15'
+              : 'border-border bg-background'
+          )}>
+          {flavor}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const FlavorsPanel = ({ shared }) => (
+  <div className='mb-6 rounded-3xl border border-border bg-card p-6 md:p-7'>
+    <h3 className='m-0 font-heading text-2xl font-semibold'>Flavors</h3>
+    <p className='mb-5 mt-1 text-sm text-muted-foreground'>
+      Choose any for our {shared.titles.join(' and ').toLowerCase()}.
+    </p>
+    <div className='grid gap-6 md:grid-cols-2'>
+      <Pills label='Classic' items={shared.flavors} />
+      {shared.specialtyFlavors.length ? (
+        <Pills label='Specialty' items={shared.specialtyFlavors} tone='specialty' />
+      ) : null}
+    </div>
+  </div>
+);
+
+// "Starting at $45 Classic / $65 Specialty" -> { classic: '$45', specialty: '$65' }
+const parseSizePrice = (text) => {
+  const m = /\$\s?(\d+(?:\.\d+)?)[^$]*?classic[^$]*?\$\s?(\d+(?:\.\d+)?)/i.exec(text || '');
+  return m ? { classic: `$${m[1]}`, specialty: `$${m[2]}` } : null;
 };
 
 // Per-size pricing (cakes), shown right inside the item it belongs to.
 const Sizes = ({ sizes }) => {
   if (!sizes.length) return null;
+  const rows = sizes.map((s) => ({ ...s, parsed: parseSizePrice(s.price) }));
+  const tidy = rows.every((r) => r.parsed);
   return (
-    <div className='mt-4 rounded-xl bg-muted/70 p-4'>
-      <h4 className='m-0 mb-1 font-sans text-sm font-semibold'>Sizes &amp; pricing</h4>
-      <dl className='m-0 grid text-sm'>
-        {sizes.map((size) => (
-          <div
-            key={size.label}
-            className='flex justify-between gap-4 border-b border-border/70 py-2'>
-            <dt className='shrink-0 font-medium'>{size.label}</dt>
-            <dd className='m-0 text-right text-muted-foreground'>{size.price}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className='mt-4 rounded-2xl bg-muted/70 p-4'>
+      <h4 className='m-0 mb-2 font-sans text-sm font-semibold'>
+        Sizes &amp; pricing
+        {tidy ? (
+          <span className='ml-2 font-normal text-muted-foreground'>starting at</span>
+        ) : null}
+      </h4>
+      {tidy ? (
+        <table className='w-full border-collapse text-sm'>
+          <thead>
+            <tr className='text-left text-muted-foreground'>
+              <th scope='col' className='pb-1 font-medium'>Size</th>
+              <th scope='col' className='pb-1 text-right font-medium'>Classic</th>
+              <th scope='col' className='pb-1 text-right font-medium'>Specialty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label} className='border-t border-border/70'>
+                <th scope='row' className='py-2 text-left font-medium'>{r.label}</th>
+                <td className='py-2 text-right'>{r.parsed.classic}</td>
+                <td className='py-2 text-right'>{r.parsed.specialty}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <dl className='m-0 grid text-sm'>
+          {rows.map((r) => (
+            <div
+              key={r.label}
+              className='flex justify-between gap-4 border-t border-border/70 py-2'>
+              <dt className='shrink-0 font-medium'>{r.label}</dt>
+              <dd className='m-0 text-right text-muted-foreground'>{r.price}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 };
 
-const MenuCard = ({ item, email }) => (
-  <article className='flex flex-col rounded-2xl border border-border bg-card p-5 md:p-6'>
-    <div className='flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6'>
-      <h3 className='m-0 font-heading text-2xl font-semibold leading-tight'>
-        {item.title}
-      </h3>
-      <Price item={item} />
-    </div>
-    {item.snippet ? (
-      <p className='mb-0 mt-2 italic text-muted-foreground'>{item.snippet}</p>
+// "Starting at $85/each" -> "from $85/each"
+const tidyPrice = (text) => (text || '').replace(/^starting at\s*/i, 'from ');
+
+const Price = ({ item }) => {
+  const chip = 'rounded-xl bg-muted px-3 py-1.5 text-sm font-semibold leading-snug';
+  if (item.classicPrice) {
+    return (
+      <div className={chip}>
+        <div>Classic {tidyPrice(item.classicPrice)}</div>
+        <div>Specialty {tidyPrice(item.specialtyPrice)}</div>
+      </div>
+    );
+  }
+  if (!item.price) return null;
+  return <div className={chip}>{tidyPrice(item.price)}</div>;
+};
+
+const MenuCard = ({ item, email, hoistKey }) => {
+  const ownFlavors = !(hoistKey && item.flavors.length && flavorKey(item) === hoistKey);
+  return (
+    <article className='mb-5 break-inside-avoid overflow-hidden rounded-3xl border border-border bg-card'>
+      {item.imageUrl ? (
+        <img
+          src={item.imageUrl}
+          alt=''
+          loading='lazy'
+          className='aspect-[2/1] w-full object-cover'
+        />
+      ) : null}
+      <div className='p-5 md:p-6'>
+        <div className='flex items-start justify-between gap-4'>
+          <h3 className='m-0 font-heading text-2xl font-semibold leading-tight'>
+            {item.title}
+          </h3>
+          <Price item={item} />
+        </div>
+        {item.snippet ? (
+          <p className='mb-0 mt-2 italic text-muted-foreground'>{item.snippet}</p>
+        ) : null}
+        {ownFlavors && item.flavors.length ? (
+          <div className='mt-4 flex flex-col gap-4'>
+            <Pills
+              label={item.specialtyFlavors.length ? 'Classic' : 'Flavors'}
+              items={item.flavors}
+            />
+            {item.specialtyFlavors.length ? (
+              <Pills label='Specialty' items={item.specialtyFlavors} tone='specialty' />
+            ) : null}
+          </div>
+        ) : null}
+        <Sizes sizes={item.sizes} />
+        <div className='mt-5'>
+          <ItemAction item={item} email={email} />
+        </div>
+      </div>
+    </article>
+  );
+};
+
+const SpecialtyTile = ({ item }) => (
+  <article className='rounded-3xl bg-secondary/35 p-5 md:p-6'>
+    <h3 className='m-0 font-heading text-xl font-semibold'>{item.title}</h3>
+    {item.description ? (
+      <p className='mb-0 mt-2 text-foreground/85'>{item.description}</p>
     ) : null}
-    <Details item={item} />
-    <Sizes sizes={item.sizes} />
-    <div className='mt-auto pt-5'>
-      <ItemAction item={item} email={email} />
-    </div>
   </article>
 );
 
@@ -101,32 +228,52 @@ const FullMenu = () => {
   const { menu, settings } = useContent();
   useScrollTop();
 
+  const byCategory = useMemo(
+    () =>
+      Object.fromEntries(
+        SECTIONS.map((s) => [s.id, menu.filter((i) => i.category === s.category)])
+      ),
+    [menu]
+  );
+  const shown = SECTIONS.filter((s) => byCategory[s.id].length);
+  const ids = useMemo(() => shown.map((s) => s.id), [shown.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const active = useActiveSection(ids);
+  const shared = useMemo(() => findSharedFlavors(byCategory.sweet), [byCategory]);
+
   const jump = (id) =>
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <Page>
-      <title>Menu & Prices - Sam's Sweets & Treats</title>
-      <PageHeader title='Menu & Prices'>
-        <div className='mt-4 flex flex-wrap gap-2' role='group' aria-label='Jump to'>
-          {SECTIONS.map((s) => (
-            <Button
+      <title>Menu - Sam's Sweets & Treats</title>
+      <PageHeader title='Menu' />
+
+      {/* Sticky jump bar: a small pill, so the drip stays visible around it. */}
+      <div className='pointer-events-none sticky top-[4.5rem] z-30 mx-auto max-w-6xl px-4'>
+        <nav
+          aria-label='Menu sections'
+          className='pointer-events-auto inline-flex gap-1 rounded-full border border-border bg-background/95 p-1 shadow-sm backdrop-blur'>
+          {shown.map((s) => (
+            <button
               key={s.id}
               type='button'
-              variant='outline'
-              className='h-10 rounded-full border-input px-5 text-sm'
-              onClick={() => jump(s.id)}>
+              aria-current={active === s.id ? 'true' : undefined}
+              onClick={() => jump(s.id)}
+              className={cn(
+                'h-9 rounded-full px-4 text-sm font-medium transition-colors',
+                active === s.id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+              )}>
               {s.label}
-            </Button>
+            </button>
           ))}
-        </div>
-      </PageHeader>
+        </nav>
+      </div>
 
-      <div className='mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-6'>
+      <div className='mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-8'>
         {settings.priceListNote ? (
-          <div className='flex max-w-2xl items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
+          <div className='flex max-w-2xl items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
             <Info className='mt-0.5 size-4 shrink-0 text-foreground' aria-hidden />
             <div>
               <Paragraphs text={settings.priceListNote} className='m-0' />
@@ -134,18 +281,33 @@ const FullMenu = () => {
           </div>
         ) : null}
 
-        {SECTIONS.map((s) => {
-          const items = menu.filter((item) => item.category === s.category);
-          if (!items.length) return null;
+        {shown.map((s) => {
+          const items = byCategory[s.id];
           return (
-            <section key={s.id} id={s.id} className='scroll-mt-24'>
+            <section key={s.id} id={s.id} className='scroll-mt-32'>
               <h2 className='m-0 font-heading text-4xl font-semibold'>{s.label}</h2>
               <span className='mb-6 mt-3 block h-1 w-14 rounded-full bg-primary' />
-              <div className='grid items-start gap-5 md:grid-cols-2'>
-                {items.map((item) => (
-                  <MenuCard key={item.title} item={item} email={settings.email} />
-                ))}
-              </div>
+
+              {s.id === 'sweet' && shared ? <FlavorsPanel shared={shared} /> : null}
+
+              {s.id === 'specialty' ? (
+                <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+                  {items.map((item) => (
+                    <SpecialtyTile key={item.title} item={item} />
+                  ))}
+                </div>
+              ) : (
+                <div className='columns-1 gap-5 md:columns-2'>
+                  {items.map((item) => (
+                    <MenuCard
+                      key={item.title}
+                      item={item}
+                      email={settings.email}
+                      hoistKey={s.id === 'sweet' && shared ? shared.key : null}
+                    />
+                  ))}
+                </div>
+              )}
             </section>
           );
         })}

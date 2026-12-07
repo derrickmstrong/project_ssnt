@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -10,13 +10,31 @@ import Page from '../site/Page';
 import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 
-const PAGE_SIZE = 24;
-// Every ninth photo is shown double size, so the grid has some rhythm.
-const isFeature = (i) => i % 9 === 0;
+// A bento pattern that tiles a 4-column grid perfectly in 8 slots:
+//   [ big  big | s | s ]
+//   [ big  big | wide  ]
+//   [ tall | big  big | s ]
+//   [ tall | big  big | s ]
+// (On phones it is 2 columns and "dense" packing fills the gaps.)
+const SPANS = ['big', 'small', 'small', 'wide', 'tall', 'big', 'small', 'small'];
+const SPAN_CLASS = {
+  big: 'col-span-2 row-span-2',
+  wide: 'col-span-2',
+  tall: 'row-span-2',
+  small: '',
+};
+// The Order and Instagram tiles take two slots in the first cycle.
+const ORDER_SLOT = 3;
+const INSTAGRAM_SLOT = 7;
+// 22 photos + 2 tiles = 3 full cycles per page; later pages add 24 photos.
+const FIRST_PAGE = 22;
+const NEXT_PAGE = 24;
+
+const tileBase = 'group relative block overflow-hidden rounded-3xl';
 
 const Gallery = () => {
   const { gallery, settings } = useContent();
-  const [shown, setShown] = useState(PAGE_SIZE);
+  const [shown, setShown] = useState(FIRST_PAGE);
   const [open, setOpen] = useState(null);
   const touchX = useRef(null);
   useScrollTop();
@@ -38,7 +56,20 @@ const Gallery = () => {
   }, [open, step]);
 
   const current = open === null ? null : gallery[open];
-  const visible = gallery.slice(0, shown);
+
+  // Lay the photos out in slots, leaving room for the two feature tiles.
+  const tiles = [];
+  let photo = 0;
+  const limit = Math.min(shown, gallery.length);
+  for (let slot = 0; photo < limit; slot += 1) {
+    if (slot === ORDER_SLOT) tiles.push({ type: 'order', slot });
+    else if (slot === INSTAGRAM_SLOT && settings.instagramUrl)
+      tiles.push({ type: 'instagram', slot });
+    else {
+      tiles.push({ type: 'photo', slot, index: photo });
+      photo += 1;
+    }
+  }
 
   const onTouchEnd = (e) => {
     if (touchX.current === null) return;
@@ -57,75 +88,96 @@ const Gallery = () => {
       </PageHeader>
 
       <div className='mx-auto max-w-6xl px-4 pt-6'>
-        <div className='grid grid-flow-dense grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4'>
-          {visible.map((img, i) => (
-            <button
-              type='button'
-              key={img.src}
-              data-gallery-tile
-              aria-label={img.caption || `Open photo ${i + 1} of ${gallery.length}`}
-              onClick={() => setOpen(i)}
-              className={cn(
-                'group relative block aspect-square overflow-hidden rounded-2xl bg-muted',
-                isFeature(i) && 'col-span-2 row-span-2'
-              )}>
-              <img
-                src={isFeature(i) ? img.medium || img.src : img.thumbnail}
-                alt={img.caption || ''}
-                loading={i < 8 ? 'eager' : 'lazy'}
-                className='size-full object-cover transition-transform duration-500 group-hover:scale-105'
-              />
-              <span
-                aria-hidden='true'
-                className='absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>
-                <Maximize2 className='size-4' />
-              </span>
-            </button>
-          ))}
+        <div className='grid grid-flow-dense auto-rows-[9.5rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] md:grid-cols-4 lg:auto-rows-[13rem]'>
+          {tiles.map((t) => {
+            const span = SPANS[t.slot % SPANS.length];
+            if (t.type === 'order') {
+              return (
+                <Link
+                  key='order'
+                  to='/order'
+                  className={cn(
+                    tileBase,
+                    SPAN_CLASS.wide,
+                    'flex flex-col justify-between bg-primary p-5 text-primary-foreground no-underline md:p-6'
+                  )}>
+                  <span className='font-heading text-2xl font-semibold leading-tight md:text-3xl'>
+                    See something you love?
+                  </span>
+                  <span className='inline-flex items-center gap-1.5 text-base font-semibold'>
+                    Start an order
+                    <ArrowUpRight
+                      className='size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
+                      aria-hidden
+                    />
+                  </span>
+                </Link>
+              );
+            }
+            if (t.type === 'instagram') {
+              return (
+                <a
+                  key='instagram'
+                  href={settings.instagramUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className={cn(
+                    tileBase,
+                    'flex flex-col justify-between bg-secondary p-4 text-secondary-foreground no-underline'
+                  )}>
+                  <img
+                    src={`${process.env.PUBLIC_URL}/assets/ig.png`}
+                    alt=''
+                    width='40'
+                    height='40'
+                  />
+                  <span className='flex items-center gap-1 font-semibold'>
+                    More on Instagram
+                    <ArrowUpRight className='size-4 shrink-0' aria-hidden />
+                  </span>
+                </a>
+              );
+            }
+            const img = gallery[t.index];
+            const large = span === 'big' || span === 'wide' || span === 'tall';
+            return (
+              <button
+                type='button'
+                key={img.src}
+                data-gallery-tile
+                aria-label={img.caption || `Open photo ${t.index + 1} of ${gallery.length}`}
+                onClick={() => setOpen(t.index)}
+                className={cn(tileBase, SPAN_CLASS[span], 'bg-muted')}>
+                <img
+                  src={large ? img.medium || img.src : img.thumbnail}
+                  alt={img.caption || ''}
+                  loading={t.index < 8 ? 'eager' : 'lazy'}
+                  className='size-full object-cover transition-transform duration-500 group-hover:scale-105'
+                />
+                <span
+                  aria-hidden='true'
+                  className='absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>
+                  <Maximize2 className='size-4' />
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className='mt-8 flex flex-col items-center gap-2'>
           <p className='m-0 text-sm text-muted-foreground' aria-live='polite'>
-            Showing {visible.length} of {gallery.length}
+            Showing {Math.min(shown, gallery.length)} of {gallery.length}
           </p>
           {shown < gallery.length ? (
             <Button
               type='button'
               variant='outline'
               className='h-11 border-input px-6 text-base'
-              onClick={() => setShown((n) => n + PAGE_SIZE)}>
+              onClick={() => setShown((n) => n + NEXT_PAGE)}>
               Show more photos
             </Button>
           ) : null}
         </div>
-
-        <aside className='mt-12 flex flex-col items-start justify-between gap-5 rounded-3xl bg-secondary p-7 text-secondary-foreground md:flex-row md:items-center md:p-9'>
-          <div>
-            <h2 className='m-0 font-heading text-2xl font-semibold md:text-3xl'>
-              See something you love?
-            </h2>
-            <p className='mb-0 mt-2 text-lg'>
-              Tell us about your celebration and we'll bake something just as special.
-            </p>
-          </div>
-          <div className='flex flex-wrap gap-3'>
-            <Button
-              asChild
-              className='h-12 bg-foreground px-7 text-base text-background hover:bg-foreground/90'>
-              <Link to='/order'>Start an order</Link>
-            </Button>
-            {settings.instagramUrl ? (
-              <Button
-                asChild
-                variant='outline'
-                className='h-12 border-foreground bg-transparent px-7 text-base text-foreground hover:bg-foreground/10'>
-                <a href={settings.instagramUrl} target='_blank' rel='noopener noreferrer'>
-                  More on Instagram
-                </a>
-              </Button>
-            ) : null}
-          </div>
-        </aside>
       </div>
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>

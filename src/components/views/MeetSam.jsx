@@ -6,6 +6,7 @@ import { useScrollTop } from '@/lib/useScrollTop';
 import { toParagraphs } from '@/lib/paragraphs';
 import Page from '../site/Page';
 import PageHeader from '../site/PageHeader';
+import Badge from '../site/Badge';
 import { useContent } from '../../data/ContentContext';
 
 const MeetSam = () => {
@@ -20,17 +21,12 @@ const MeetSam = () => {
       <div className='mx-auto grid max-w-6xl gap-12 px-4 pt-6 md:grid-cols-[1fr_20rem] md:gap-16 lg:grid-cols-[1fr_24rem]'>
         {meetSam.photoUrl ? (
           <div className='md:order-2 md:sticky md:top-24 md:self-start'>
-            <div className='relative mx-auto w-64 md:w-full'>
-              <div
-                aria-hidden='true'
-                className='absolute inset-0 translate-x-3 translate-y-3 rounded-t-full rounded-b-[2rem] bg-primary'
-              />
-              <img
-                src={meetSam.photoUrl}
-                alt=''
-                className='relative aspect-[3/4] w-full rounded-t-full rounded-b-[2rem] object-cover shadow-lg'
-              />
-            </div>
+            <Badge
+              src={meetSam.photoUrl}
+              position='42% 44%'
+              zoom={1.3}
+              className='mx-auto w-72 max-w-full md:w-full'
+            />
           </div>
         ) : null}
 

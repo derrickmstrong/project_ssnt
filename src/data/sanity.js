@@ -64,7 +64,7 @@ const shape = (raw) => {
       // A flavor deleted in Sanity leaves a null behind; drop those.
       flavors: (m.flavors || []).filter(Boolean),
       specialtyFlavors: (m.specialtyFlavors || []).filter(Boolean),
-      imageUrl: sized(m.imageUrl, 400),
+      imageUrl: sized(m.imageUrl, 800),
     }));
   }
   if (raw.gallery && raw.gallery.length) {
@@ -72,10 +72,10 @@ const shape = (raw) => {
       .filter((g) => g.url)
       .map((g) => ({
         src: sized(g.url, 1600),
-        medium: sized(g.url, 800),
-        thumbnail: sized(g.url, 300),
-        thumbnailWidth: 300,
-        thumbnailHeight: g.w && g.h ? Math.round((300 * g.h) / g.w) : 300,
+        medium: sized(g.url, 900),
+        thumbnail: sized(g.url, 500),
+        thumbnailWidth: 500,
+        thumbnailHeight: g.w && g.h ? Math.round((500 * g.h) / g.w) : 500,
         caption: g.caption || '',
       }));
   }
@@ -99,7 +99,7 @@ const shape = (raw) => {
     out.home = home;
   }
   if (raw.meetSam) {
-    out.meetSam = { ...raw.meetSam, photoUrl: sized(raw.meetSam.photoUrl, 700) };
+    out.meetSam = { ...raw.meetSam, photoUrl: sized(raw.meetSam.photoUrl, 1000) };
   }
   if (raw.thankYou) out.thankYou = raw.thankYou;
   // Specials have no bundled fallback: an empty list is a valid answer.
