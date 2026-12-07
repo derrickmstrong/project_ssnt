@@ -10,7 +10,7 @@ Vercel environment variables:
 | Name | Required | Purpose |
 |---|---|---|
 | `SANITY_WRITE_TOKEN` | yes | Sanity "Editor" token so orders can be saved |
-| `ALLOWED_ORIGINS` | no | Comma-separated site origins. Default: samsweetsandtreats.com, www, localhost:3000 |
+| `ALLOWED_ORIGINS` | no | Comma-separated site origins. Default: samsweetsandtreats.com, www. `http://localhost:3000` is always allowed |
 | `RESEND_API_KEY` | no | Turns email on |
 | `ORDER_FROM_EMAIL` | with Resend | e.g. `Sam's Sweets <orders@samsweetsandtreats.com>` (domain verified in Resend) |
 | `ORDER_TO_EMAIL` | no | Owner address. Default: the email in Sanity Site Settings |

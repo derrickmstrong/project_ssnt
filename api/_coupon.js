@@ -35,9 +35,13 @@ export const lookupCoupon = async (rawCode, token) => {
   };
 };
 
+// The local dev site is always allowed, whatever ALLOWED_ORIGINS says.
+export const LOCAL_ORIGIN = 'http://localhost:3000';
+
 export const allowedOrigin = (req, res) => {
   const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   const allowed = origins.length ? origins : ['https://samsweetsandtreats.com', 'https://www.samsweetsandtreats.com', 'http://localhost:3000'];
+  allowed.push(LOCAL_ORIGIN);
   const origin = req.headers.origin;
   if (origin && req.headers.host && origin === `https://${req.headers.host}`) allowed.push(origin);
   if (origin && allowed.includes(origin)) {

@@ -9,12 +9,12 @@
 //
 // Environment variables (Vercel project settings):
 //   SANITY_WRITE_TOKEN  Sanity "Editor" token (required, so orders can be saved)
-//   ALLOWED_ORIGINS     Optional, comma-separated. Default: the live site and localhost:3000
+//   ALLOWED_ORIGINS     Optional, comma-separated. Default: the live site. localhost:3000 is always allowed.
 //   RESEND_API_KEY      Optional. Turns email on.
 //   ORDER_FROM_EMAIL    Sender for emails, e.g. "Sam's Sweets <orders@samsweetsandtreats.com>"
 //   (Coupons are read from the private Sanity document coupons.list; see api/_coupon.js.)
 //   ORDER_TO_EMAIL      Optional. Owner's address. Default: the email in Sanity Site Settings.
-import { lookupCoupon } from './_coupon.js';
+import { LOCAL_ORIGIN, lookupCoupon } from './_coupon.js';
 
 const PROJECT = 'ivv3dymp';
 const DATASET = 'production';
@@ -149,7 +149,8 @@ const notify = async (order, id) => {
 
 export default async function handler(req, res) {
   const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const allowed = [...(origins.length ? origins : DEFAULT_ORIGINS)];
+  // The local dev site (localhost:3000) is always allowed, whatever ALLOWED_ORIGINS says.
+  const allowed = [...(origins.length ? origins : DEFAULT_ORIGINS), LOCAL_ORIGIN];
   const origin = req.headers.origin;
   // The site served from this same Vercel address is always allowed (previews included).
   if (origin && req.headers.host && origin === `https://${req.headers.host}`) allowed.push(origin);

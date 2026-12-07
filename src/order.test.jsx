@@ -504,3 +504,25 @@ describe('coupon on the order form', () => {
     expect(sent.estimateLines.join('\n')).toContain('Coupon SWEET10: -$4');
   }, 15000);
 });
+
+describe('local dev origin', () => {
+  test('localhost:3000 is allowed even when ALLOWED_ORIGINS leaves it out', async () => {
+    process.env.ALLOWED_ORIGINS = 'https://samsweetsandtreats.com';
+    process.env.SANITY_WRITE_TOKEN = 'tok';
+    try {
+      global.fetch = sanityCouponFetch();
+      const ok = res2();
+      await couponHandler({ method: 'POST', headers: { origin: 'http://localhost:3000' }, body: { code: 'SWEET10' } }, ok);
+      expect(ok.body.ok).toBe(true);
+      expect(ok.headers['Access-Control-Allow-Origin']).toBe('http://localhost:3000');
+      const order = res2();
+      await handler({ method: 'POST', headers: { origin: 'http://localhost:3000' }, body: {} }, order);
+      expect(order.code).toBe(400); // past the origin check
+      const other = res2();
+      await handler({ method: 'POST', headers: { origin: 'http://localhost:5173' }, body: {} }, other);
+      expect(other.code).toBe(403);
+    } finally {
+      delete process.env.ALLOWED_ORIGINS;
+    }
+  });
+});
