@@ -19,14 +19,15 @@ const plain = (obj, keys) =>
       .filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v) && v !== '')
   )
 
+const keyed = (items) => items.map((it, i) => ({_key: `seed${i}`, ...it}))
 const plan = {
   siteSettings: {type: 'siteSettings', fields: plain(f.settings, [
     'orderButtonLabel','navMenuLabel','navGalleryLabel','navMeetLabel','navContactLabel',
     'specialsBarText','specialsDialogTitle','quoteLinkText','scheduleLinkText','footerTagline',
     'footerExploreHeading','footerContactHeading','announcementEnabled','announcementTone',
   ])},
-  homePage: {type: 'homePage', fields: plain(f.home, [
-    'layout','showLayoutPicker','heroHeading','heroTagline','featuredHeading','testimonialsHeading',
+  homePage: {type: 'homePage', arrays: {howItWorksSteps: keyed(f.home.howItWorksSteps)}, fields: plain(f.home, [
+    'heroHeading','heroTagline','testimonialsHeading','instagramHeading','instagramText','instagramButtonText','howItWorksHeading',
   ])},
   menu: {type: 'menu', fields: plain(f.menuText)},
   galleryPage: {type: 'galleryPage', fields: plain(f.galleryText)},
@@ -39,7 +40,8 @@ const plan = {
 }
 
 const client = getCliClient({apiVersion: '2025-01-01'})
-for (const [id, {type, fields}] of Object.entries(plan)) {
+for (const [id, {type, fields: plainFields, arrays = {}}] of Object.entries(plan)) {
+  const fields = {...plainFields, ...arrays}
   const existing = await client.fetch('*[_id == $id][0]', {id})
   const missing = Object.keys(fields).filter((k) => existing?.[k] === undefined || existing?.[k] === null)
   console.log(`${id}: ${existing ? 'exists' : 'NEW'}, filling ${missing.length}/${Object.keys(fields).length} fields`, missing.join(', '))
