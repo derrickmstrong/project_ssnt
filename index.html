@@ -9,6 +9,15 @@
       name="description"
       content="Custom cakes, cupcakes, cookies and desserts from Sam's Sweets &amp; Treats."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sam's Sweets &amp; Treats" />
+    <meta
+      property="og:description"
+      content="Custom cakes, cupcakes, cookies and desserts, baked fresh to order. Serving middle Georgia and surrounding areas."
+    />
+    <meta property="og:url" content="https://samsweetsandtreats.com/" />
+    <meta property="og:image" content="https://samsweetsandtreats.com/assets/logo.png" />
+    <meta name="twitter:card" content="summary" />
     <link rel="apple-touch-icon" href="/apple-icon.png" />
     <link rel="manifest" href="/manifest.json" />
 
@@ -24,6 +33,11 @@
       // the correct url will be waiting in the browser's history for
       // the single page app to route accordingly.
       (function(l) {
+        // Old links like /#/order become /order.
+        if (l.hash.slice(0, 2) === '#/') {
+          window.history.replaceState(null, null, l.hash.slice(1));
+          return;
+        }
         if (l.search[1] === '/' ) {
           var decoded = l.search.slice(1).split('&').map(function(s) { 
             return s.replace(/~and~/g, '&')
