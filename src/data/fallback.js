@@ -125,6 +125,11 @@ export const fallback = {
       imageAlt: c.alt,
     })),
     testimonialsHeading: 'Kind words',
+    layout: 'collage',
+    showLayoutPicker: true,
+    heroHeading: 'Sam’s Sweets & Treats',
+    heroTagline: 'A Taste of Happiness: cakes, cupcakes and treats made to order.',
+    featuredHeading: 'Fan favorites',
     testimonials: [
       {
         headline: 'Super Talented',
@@ -150,7 +155,7 @@ export const fallback = {
     heading: 'Meet Sam',
     photoUrl: asset('about.jpg'),
     photoFocus: '42% 44%',
-    photoFadePercent: 25,
+    photoFadePercent: 10,
     photoWidthPercent: 45,
     primaryButtonText: 'Order something sweet',
     secondaryButtonText: 'See the menu',

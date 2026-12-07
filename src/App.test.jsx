@@ -26,10 +26,17 @@ describe('with Sanity content', () => {
 
   test('home', async () => {
     const { findByText, container } = mountAt('#/');
-    await findByText('Welcome to SS&T');
+    await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     expect(container.textContent).toContain('Serving middle Georgia');
     expect(container.textContent).toContain('Super Talented');
-    expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3);
+    // Four layouts to choose from; the picker switches between them.
+    const picker = container.querySelector('[aria-label="Home page layout"]');
+    expect(picker.querySelectorAll('button').length).toBe(4);
+    fireEvent.click(picker.querySelectorAll('button')[2]);
+    await waitFor(() =>
+      expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3)
+    );
+    localStorage.clear();
     // Every page has the Order Now call to action in the header, hero and mobile bar.
     expect(container.querySelectorAll('a[href="#/order"]').length).toBeGreaterThanOrEqual(3);
   });
@@ -48,7 +55,7 @@ describe('with Sanity content', () => {
     expect(r.container.textContent).toContain('Always intrigued');
     // Photo size and edge fade come from content (defaults 45% / 25%).
     const grid = r.container.querySelector('.meet-grid');
-    expect(grid.style.getPropertyValue('--fade')).toBe('25%');
+    expect(grid.style.getPropertyValue('--fade')).toBe('10%');
     expect(grid.style.getPropertyValue('--photo-w')).toBe('45%');
     cleanup();
     r = mountAt('#/thankyou');
@@ -75,7 +82,7 @@ describe('with Sanity content', () => {
 
   test('header, footer and contact details use settings', async () => {
     const { findByText, container } = mountAt('#/');
-    await findByText('Welcome to SS&T');
+    await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     expect(container.querySelector('a[href="tel:2057196670"]')).not.toBeNull();
     expect(container.querySelector('footer').textContent).toContain('2015-');
     expect(container.querySelector('footer').textContent).toContain('205-719-6670');
@@ -107,7 +114,7 @@ describe('with Sanity content', () => {
 
   test('nav has Menu and Contact pages, and no Price List', async () => {
     const { findByText, getByRole, queryByRole } = mountAt('#/');
-    await findByText('Welcome to SS&T');
+    await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     const nav = getByRole('navigation', { name: 'Main' });
     expect(nav.textContent).toContain('Menu');
     expect(nav.textContent).not.toContain('Menu & Prices');
@@ -117,7 +124,7 @@ describe('with Sanity content', () => {
 
   test('mobile menu drawer lists pages and keeps Order Now in reach', async () => {
     const { findByText, getByRole } = mountAt('#/');
-    await findByText('Welcome to SS&T');
+    await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     fireEvent.click(getByRole('button', { name: 'Open menu' }));
     const drawer = await screen.findByRole('dialog');
     expect(drawer.textContent).toContain('Meet Sam');

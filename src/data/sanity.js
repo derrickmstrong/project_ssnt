@@ -37,6 +37,7 @@ export const QUERY = `{
     "h": image.asset->metadata.dimensions.height
   },
   "home": *[_id == "homePage"][0]{
+    layout, showLayoutPicker, heroHeading, heroTagline, featuredHeading,
     "heroSlides": heroSlides[]{
       heading, buttonText, buttonLink, "imageUrl": image.asset->url
     },
@@ -121,6 +122,10 @@ const shape = (raw) => {
       home.testimonials = raw.home.testimonials;
     }
     if (raw.home.testimonialsHeading) home.testimonialsHeading = raw.home.testimonialsHeading;
+    ['layout', 'heroHeading', 'heroTagline', 'featuredHeading'].forEach((k) => {
+      if (raw.home[k]) home[k] = raw.home[k];
+    });
+    if (typeof raw.home.showLayoutPicker === 'boolean') home.showLayoutPicker = raw.home.showLayoutPicker;
     out.home = home;
   }
   if (raw.meetSam) {

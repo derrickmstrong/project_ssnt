@@ -34,7 +34,7 @@ export const meetSam = defineType({
       title: 'Photo edge fade (%)',
       type: 'number',
       group: 'photo',
-      initialValue: 25,
+      initialValue: 10,
       validation: (rule) => rule.min(0).max(60),
       description:
         "How much of the photo's left edge fades into the page (its bottom edge on phones). 0 is a hard edge, 25 is the default, 60 is a very soft fade.",

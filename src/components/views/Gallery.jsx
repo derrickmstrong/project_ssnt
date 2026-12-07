@@ -81,7 +81,7 @@ const Gallery = () => {
   return (
     <Page>
       <title>{`${galleryText.heading} - ${settings.businessName}`}</title>
-      <PageHeader title={galleryText.heading}>
+      <PageHeader title={galleryText.heading} dripBehind>
         {galleryText.intro ? (
           <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>
             {galleryText.intro}

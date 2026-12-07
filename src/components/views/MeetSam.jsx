@@ -16,7 +16,7 @@ const MeetSam = () => {
   useScrollTop();
   const [lead, ...rest] = toParagraphs(meetSam.bio);
   // Photo size and edge fade are set in Sanity (Meet Sam > Photo).
-  const fade = clamp(meetSam.photoFadePercent, 0, 60, 25);
+  const fade = clamp(meetSam.photoFadePercent, 0, 40, 10);
   const width = clamp(meetSam.photoWidthPercent, 25, 65, 45);
 
   return (

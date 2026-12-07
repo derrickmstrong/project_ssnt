@@ -28,7 +28,7 @@ const Header = () => {
   const hasSpecials = activeSpecials(specials).length > 0;
 
   return (
-    <header>
+    <header className='contents'>
       {hasSpecials ? (
         <button
           type='button'
