@@ -1,0 +1,91 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Mail, Phone } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { useScrollTop } from '@/lib/useScrollTop';
+import Page from '../site/Page';
+import PageHeader from '../site/PageHeader';
+import { SocialLinks, telHref } from '../site/social';
+import { useContent } from '../../data/ContentContext';
+
+const ContactCard = ({ icon: Icon, label, children }) => (
+  <div className='flex items-center gap-4 rounded-2xl border border-border bg-card p-5 md:p-6'>
+    <span className='flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground'>
+      <Icon className='size-5' aria-hidden />
+    </span>
+    <div className='min-w-0'>
+      <p className='m-0 text-sm text-muted-foreground'>{label}</p>
+      {children}
+    </div>
+  </div>
+);
+
+const valueClass =
+  'block break-words font-heading text-xl font-semibold text-foreground no-underline hover:underline md:text-2xl';
+
+const Contact = () => {
+  const { settings } = useContent();
+  useScrollTop();
+  return (
+    <Page>
+      <title>Contact - Sam's Sweets & Treats</title>
+      <PageHeader title='Contact'>
+        <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>
+          Questions, custom ideas or a quote? Reach out whichever way is easiest.
+        </p>
+      </PageHeader>
+
+      <div className='mx-auto grid max-w-6xl gap-6 px-4 pt-6 md:grid-cols-[3fr_2fr] md:items-start'>
+        <div className='flex flex-col gap-4'>
+          {settings.phone ? (
+            <ContactCard icon={Phone} label='Call'>
+              <a href={telHref(settings.phone)} className={valueClass}>
+                {settings.phone}
+              </a>
+            </ContactCard>
+          ) : null}
+          {settings.email ? (
+            <ContactCard icon={Mail} label='Email'>
+              <a href={`mailto:${settings.email}`} className={valueClass}>
+                {settings.email}
+              </a>
+            </ContactCard>
+          ) : null}
+          <div className='flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 md:p-6'>
+            <div>
+              <p className='m-0 text-sm text-muted-foreground'>Follow along</p>
+              <p className='m-0 font-heading text-xl font-semibold md:text-2xl'>
+                Facebook &amp; Instagram
+              </p>
+            </div>
+            <SocialLinks />
+          </div>
+        </div>
+
+        <aside className='rounded-3xl bg-primary p-7 text-primary-foreground md:p-8'>
+          <h2 className='m-0 font-heading text-3xl font-semibold'>Ready to order?</h2>
+          <p className='mb-6 mt-3 text-lg'>
+            Send us the details and we'll review your order and get back to you
+            within 48 hours.
+          </p>
+          <Button
+            asChild
+            className='h-12 bg-foreground px-7 text-base text-background hover:bg-foreground/90'>
+            <Link to='/order'>Start an order</Link>
+          </Button>
+          <p className='mb-0 mt-5 text-sm'>
+            Just browsing?{' '}
+            <Link
+              to='/full-menu'
+              className='font-semibold text-primary-foreground underline underline-offset-4'>
+              See the menu
+            </Link>
+          </p>
+        </aside>
+      </div>
+    </Page>
+  );
+};
+
+export default Contact;

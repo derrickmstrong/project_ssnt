@@ -12,21 +12,16 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useContent } from '../../data/ContentContext';
-import { telHref } from './SiteDialogs';
+import { telHref } from './social';
 
 const itemClass =
   'flex w-full items-center rounded-lg px-3 py-3.5 text-left text-lg font-medium text-foreground no-underline transition-colors hover:bg-muted';
 
 // Slide-in drawer for small screens. Big tap targets, with Order Now pinned
 // to the bottom where a thumb reaches it.
-const MobileMenu = ({ links, onOpenDialog }) => {
+const MobileMenu = ({ links }) => {
   const { settings } = useContent();
   const [open, setOpen] = useState(false);
-
-  const openDialog = (name) => {
-    setOpen(false);
-    onOpenDialog(name);
-  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -56,14 +51,6 @@ const MobileMenu = ({ links, onOpenDialog }) => {
                 </Link>
               </li>
             ))}
-            <li>
-              <button
-                type='button'
-                className={itemClass}
-                onClick={() => openDialog('contact')}>
-                Contact
-              </button>
-            </li>
           </ul>
         </nav>
 

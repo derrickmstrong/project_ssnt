@@ -4,6 +4,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useScrollTop } from '@/lib/useScrollTop';
 import Paragraphs from '../Paragraphs';
+import Page from '../site/Page';
 import PageHeader from '../site/PageHeader';
 import ItemAction from '../site/ItemAction';
 import { useContent } from '../../data/ContentContext';
@@ -106,16 +107,16 @@ const FullMenu = () => {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <div className='pb-8'>
+    <Page>
       <title>Menu & Prices - Sam's Sweets & Treats</title>
       <PageHeader title='Menu & Prices'>
-        <div className='mt-5 flex flex-wrap gap-2' role='group' aria-label='Jump to'>
+        <div className='mt-4 flex flex-wrap gap-2' role='group' aria-label='Jump to'>
           {SECTIONS.map((s) => (
             <Button
               key={s.id}
               type='button'
               variant='outline'
-              className='h-10 rounded-full px-5 text-sm'
+              className='h-10 rounded-full border-input px-5 text-sm'
               onClick={() => jump(s.id)}>
               {s.label}
             </Button>
@@ -123,9 +124,9 @@ const FullMenu = () => {
         </div>
       </PageHeader>
 
-      <div className='mx-auto flex max-w-6xl flex-col gap-14 px-4 pt-10'>
+      <div className='mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-6'>
         {settings.priceListNote ? (
-          <div className='flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
+          <div className='flex max-w-2xl items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
             <Info className='mt-0.5 size-4 shrink-0 text-foreground' aria-hidden />
             <div>
               <Paragraphs text={settings.priceListNote} className='m-0' />
@@ -149,7 +150,7 @@ const FullMenu = () => {
           );
         })}
       </div>
-    </div>
+    </Page>
   );
 };
 

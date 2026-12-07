@@ -12,11 +12,9 @@ const Home = () => {
     <div>
       <title>Sam's Sweets & Treats</title>
       <Hero />
-      <div className='mx-auto max-w-6xl px-4'>
-        <Featured />
-        <CTA />
-        <Testimonial />
-      </div>
+      <Featured />
+      <CTA />
+      <Testimonial />
     </div>
   );
 };

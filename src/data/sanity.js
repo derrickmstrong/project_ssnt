@@ -72,6 +72,7 @@ const shape = (raw) => {
       .filter((g) => g.url)
       .map((g) => ({
         src: sized(g.url, 1600),
+        medium: sized(g.url, 800),
         thumbnail: sized(g.url, 300),
         thumbnailWidth: 300,
         thumbnailHeight: g.w && g.h ? Math.round((300 * g.h) / g.w) : 300,

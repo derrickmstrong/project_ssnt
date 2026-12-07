@@ -54,7 +54,7 @@ const Hero = () => {
           )}
         />
       ))}
-      <div className='absolute inset-0 -z-10 bg-gradient-to-t from-brownie/85 via-brownie/35 to-brownie/10' />
+      <div className='absolute inset-0 -z-10 bg-gradient-to-t from-brownie/90 via-brownie/75 via-45% to-brownie/5' />
 
       <div className='mx-auto w-full max-w-6xl px-4 pb-14 pt-32 md:pb-20'>
         <h1 className='m-0 max-w-2xl font-script text-5xl font-normal leading-[1.05] text-creamy drop-shadow-sm md:text-7xl'>
@@ -68,7 +68,7 @@ const Hero = () => {
             <Button
               asChild
               variant='outline'
-              className='h-12 border-creamy/60 bg-transparent px-7 text-base text-creamy hover:bg-creamy/15 hover:text-creamy'>
+              className='h-12 border-creamy bg-transparent px-7 text-base text-creamy hover:bg-creamy/15 hover:text-creamy'>
               <Link to={target(slide.buttonLink)}>{slide.buttonText}</Link>
             </Button>
           ) : null}

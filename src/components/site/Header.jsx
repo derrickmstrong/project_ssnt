@@ -5,12 +5,13 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useContent, activeSpecials } from '../../data/ContentContext';
 import MobileMenu from './MobileMenu';
-import SiteDialogs from './SiteDialogs';
+import SpecialsDialog from './SpecialsDialog';
 
 export const NAV_LINKS = [
-  { label: 'Menu & Prices', to: '/full-menu' },
+  { label: 'Menu', to: '/full-menu' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Meet Sam', to: '/meet-sam' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 const linkClass =
@@ -18,7 +19,7 @@ const linkClass =
 
 const Header = () => {
   const { settings, specials } = useContent();
-  const [dialog, setDialog] = useState(null);
+  const [specialsOpen, setSpecialsOpen] = useState(false);
   const hasSpecials = activeSpecials(specials).length > 0;
 
   return (
@@ -26,7 +27,7 @@ const Header = () => {
       {hasSpecials ? (
         <button
           type='button'
-          onClick={() => setDialog('specials')}
+          onClick={() => setSpecialsOpen(true)}
           className='flex w-full items-center justify-center gap-2 bg-secondary px-4 py-2 text-center text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80'>
           <Sparkles className='size-4 shrink-0' aria-hidden />
           This month's specials are here. See what's new
@@ -59,25 +60,17 @@ const Header = () => {
                 </NavLink>
               </li>
             ))}
-            <li>
-              <button
-                type='button'
-                className={linkClass}
-                onClick={() => setDialog('contact')}>
-                Contact
-              </button>
-            </li>
           </ul>
 
           <Button asChild className='ml-3 hidden h-10 px-5 text-sm md:inline-flex'>
             <Link to='/order'>Order Now</Link>
           </Button>
 
-          <MobileMenu links={NAV_LINKS} onOpenDialog={setDialog} />
+          <MobileMenu links={NAV_LINKS} />
         </nav>
       </div>
 
-      <SiteDialogs open={dialog} onClose={() => setDialog(null)} />
+      <SpecialsDialog open={specialsOpen} onClose={() => setSpecialsOpen(false)} />
     </header>
   );
 };

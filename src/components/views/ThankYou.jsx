@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useScrollTop } from '@/lib/useScrollTop';
 import Paragraphs from '../Paragraphs';
+import Page from '../site/Page';
 import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 
@@ -11,7 +12,7 @@ const ThankYou = () => {
   const { thankYou } = useContent();
   useScrollTop();
   return (
-    <div className='pb-8'>
+    <Page>
       <title>Thank You for Ordering - Sam's Sweets & Treats</title>
       <PageHeader title={thankYou.heading} />
       <div className='mx-auto max-w-2xl px-4 pt-6'>
@@ -28,7 +29,7 @@ const ThankYou = () => {
           </Button>
         </div>
       </div>
-    </div>
+    </Page>
   );
 };
 

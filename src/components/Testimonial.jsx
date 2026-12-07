@@ -9,8 +9,8 @@ const Testimonial = () => {
   } = useContent();
   if (!testimonials.length) return null;
   return (
-    <section className='py-14 md:py-20'>
-      <h2 className='mb-8 mt-0 text-center font-heading text-3xl font-semibold md:text-4xl'>
+    <section className='mx-auto max-w-6xl px-4 py-10 md:py-14'>
+      <h2 className='mb-6 mt-0 text-center font-heading text-3xl font-semibold md:text-4xl'>
         Kind words
       </h2>
       <div className='grid gap-5 md:grid-cols-3'>

@@ -5,7 +5,7 @@ import { ArrowUp, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useContent } from '../../data/ContentContext';
 import { NAV_LINKS } from './Header';
-import { SocialLinks, telHref } from './SiteDialogs';
+import { SocialLinks, telHref } from './social';
 
 const footLink =
   'text-sm text-foreground/75 no-underline transition-colors hover:text-foreground hover:underline';
@@ -13,7 +13,7 @@ const footLink =
 const Footer = () => {
   const { settings } = useContent();
   return (
-    <footer className='mt-16 border-t border-border bg-muted/60'>
+    <footer className='border-t border-border bg-muted/60'>
       <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3'>
         <div>
           <div className='flex items-center gap-2.5'>

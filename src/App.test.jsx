@@ -57,7 +57,9 @@ describe('with Sanity content', () => {
     cleanup();
     r = mountAt('#/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
-    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(70));
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(24));
+    fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(48));
     const first = r.container.querySelector('[data-gallery-tile] img');
     expect(first.src).toContain('cdn.sanity.io/images/ivv3dymp');
   });
@@ -81,12 +83,22 @@ describe('with Sanity content', () => {
     expect(screen.queryByRole('button', { name: 'Price List' })).toBeNull();
   });
 
-  test('contact dialog shows phone and email', async () => {
-    const { findByText, getAllByRole } = mountAt('#/');
+  test('contact page shows phone, email and an order link', async () => {
+    const { findByText, container } = mountAt('#/contact');
+    await findByText('Contact', { selector: 'h1' });
+    expect(container.querySelector('main a[href="tel:2057196670"]')).not.toBeNull();
+    expect(container.querySelector('main a[href="mailto:orders@samsweetsandtreats.com"]')).not.toBeNull();
+    expect(container.querySelector('main a[href="#/order"]')).not.toBeNull();
+  });
+
+  test('nav has Menu and Contact pages, and no Price List', async () => {
+    const { findByText, getByRole, queryByRole } = mountAt('#/');
     await findByText('Welcome to SS&T');
-    fireEvent.click(getAllByRole('button', { name: 'Contact' })[0]);
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog.textContent).toContain('orders@samsweetsandtreats.com');
+    const nav = getByRole('navigation', { name: 'Main' });
+    expect(nav.textContent).toContain('Menu');
+    expect(nav.textContent).not.toContain('Menu & Prices');
+    expect(nav.querySelector('a[href="#/contact"]')).not.toBeNull();
+    expect(queryByRole('button', { name: 'Price List' })).toBeNull();
   });
 
   test('mobile menu drawer lists pages and keeps Order Now in reach', async () => {
@@ -95,7 +107,7 @@ describe('with Sanity content', () => {
     fireEvent.click(getByRole('button', { name: 'Open menu' }));
     const drawer = await screen.findByRole('dialog');
     expect(drawer.textContent).toContain('Meet Sam');
-    expect(drawer.textContent).toContain('Menu & Prices');
+    expect(drawer.textContent).toContain('Contact');
     expect(drawer.querySelector('a[href="#/order"]')).not.toBeNull();
     expect(drawer.querySelector('a[href="tel:2057196670"]')).not.toBeNull();
   });

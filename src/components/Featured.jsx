@@ -10,7 +10,7 @@ const Featured = () => {
   const featured = menu.filter((item) => item.isFeatured);
   if (!featured.length) return null;
   return (
-    <section className='grid gap-10 py-14 sm:grid-cols-2 md:py-20 lg:grid-cols-3'>
+    <section className='mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:py-14 lg:grid-cols-3'>
       {featured.map((item) => (
         <div key={item.title} className='flex flex-col items-center text-center'>
           {item.imageUrl ? (
@@ -23,7 +23,7 @@ const Featured = () => {
               className='size-44 rounded-full object-cover shadow-md ring-4 ring-card md:size-52'
             />
           ) : null}
-          <h2 className='mb-4 mt-5 font-heading text-xl font-semibold tracking-wide'>
+          <h2 className='mb-3 mt-4 font-heading text-xl font-semibold tracking-wide'>
             {item.title.toUpperCase()}
           </h2>
           <Button asChild className='h-10 px-6'>

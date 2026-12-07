@@ -13,6 +13,7 @@ import MeetSam from './components/views/MeetSam';
 import FullMenu from './components/views/FullMenu';
 import Order from './components/views/Order';
 import Gallery from './components/views/Gallery';
+import Contact from './components/views/Contact';
 import ThankYou from './components/views/ThankYou';
 
 // Skip link for keyboard users. (A plain "#main" href would fight with the
@@ -40,6 +41,7 @@ function App() {
               <Route path='/order' element={<Order />} />
               <Route path='/full-menu' element={<FullMenu />} />
               <Route path='/meet-sam' element={<MeetSam />} />
+              <Route path='/contact' element={<Contact />} />
               <Route path='*' element={<Home />} />
             </Routes>
           </main>
