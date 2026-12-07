@@ -144,8 +144,10 @@ const notify = async (order, id) => {
 
 export default async function handler(req, res) {
   const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const allowed = origins.length ? origins : DEFAULT_ORIGINS;
+  const allowed = [...(origins.length ? origins : DEFAULT_ORIGINS)];
   const origin = req.headers.origin;
+  // The site served from this same Vercel address is always allowed (previews included).
+  if (origin && req.headers.host && origin === `https://${req.headers.host}`) allowed.push(origin);
   if (origin && allowed.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
