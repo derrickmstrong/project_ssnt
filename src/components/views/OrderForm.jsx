@@ -481,7 +481,7 @@ const OrderForm = ({ endpoint }) => {
 
       </div>
 
-      <aside className='relative z-0 grid gap-4 lg:sticky lg:top-24'>
+      <aside className='relative z-20 grid gap-4 lg:sticky lg:top-24'>
         <Card className='gap-4 py-6 text-base' aria-live='polite' data-order-summary>
           <CardHeader className='px-5'>
             <CardTitle className='font-heading text-xl font-semibold md:text-2xl'>{t.summaryHeading || 'Order details'}</CardTitle>
