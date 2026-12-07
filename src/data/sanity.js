@@ -17,6 +17,7 @@ export const QUERY = `{
     specialsBarText, specialsDialogTitle, quoteLinkText, scheduleLinkText,
     footerTagline, footerExploreHeading, footerContactHeading, creditLead, creditName, creditUrl
   },
+  "announcement": *[_id == "announcement"][0]{enabled, text, tone, linkText, linkUrl},
   "menuText": *[_id == "menu"][0]{
     pageHeading, sweetHeading, treatHeading, specialtyHeading,
     flavorsHeading, flavorsNote, sizesHeading, noteHeading,
@@ -35,7 +36,7 @@ export const QUERY = `{
   "menu": *[_id == "menu"][0].items[]{
     title, category, snippet, description, price, priceAction,
     classicPrice, specialtyPrice, "sizes": sizes[]{label, price},
-    "flavors": flavors[]->name, "specialtyFlavors": specialtyFlavors[]->name,
+    "flavors": flavors[@->hidden != true]->name, "specialtyFlavors": specialtyFlavors[@->hidden != true]->name,
     "imageUrl": image.asset->url,
     rushLarge, orderQuantityLabel, "orderExtras": orderExtras[]{label, options},
     isFeatured, isBestSeller
@@ -93,6 +94,18 @@ const compact = (obj) =>
 const shape = (raw) => {
   const out = {};
   if (raw.settings) out.settings = compact(raw.settings);
+  // The Announcement banner document, once published, replaces the old Site Settings fields.
+  if (raw.announcement) {
+    const a = raw.announcement;
+    out.settings = {
+      ...(out.settings || {}),
+      announcementEnabled: a.enabled === true,
+      announcementText: a.text || '',
+      announcementLinkText: a.linkText || '',
+      announcementLinkUrl: a.linkUrl || '',
+      ...(a.tone ? { announcementTone: a.tone } : {}),
+    };
+  }
   if (raw.menuText) {
     out.menuText = compact(raw.menuText);
     ['sweet', 'treat', 'specialty'].forEach((k) => {

@@ -20,7 +20,7 @@ const stored = (key) => {
 };
 
 // Site-wide banner for specials, closings and the like. The owner turns it on
-// and off (and writes the message) in Sanity > Site Settings > Announcement.
+// and off (and writes the message) in Sanity > Announcement banner.
 // Visitors can dismiss it; a new message shows again.
 const Announcement = () => {
   const { settings } = useContent();

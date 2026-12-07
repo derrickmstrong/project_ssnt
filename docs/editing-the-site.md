@@ -2,27 +2,30 @@
 
 Go to **https://samssweetsandtreats.sanity.studio** and log in with the account you were invited with.
 
-Everything on the website is edited there. Changes appear on the site within a few seconds of clicking **Publish**. Open pages update on their own, with no refresh needed. There is nothing else to do. The Studio's first item, **How this works**, has the same instructions.
+Everything on the website is edited there. Changes appear on the site within a few seconds of clicking **Publish**. Open pages update on their own, with no refresh needed. There is nothing else to do. The Studio's first item, **Start here: how to use this**, has the same instructions, with buttons that jump straight to each job.
 
 ## What to click
 
 | I want to... | Open | Then |
 |---|---|---|
-| Change a price | **Full Menu & Price List** | Click the item, edit, **Publish** |
-| Add a flavor to a menu item | **Full Menu & Price List** | Open the item, under Classic or Specialty Flavors click **Add item** and pick from the list (or **Create new** if it isn't there), then **Publish** |
-| Add a new menu item | **Full Menu & Price List** | **Add item** at the bottom, pick a category (Sweets, Treats, Specialty) |
-| Remove or reorder items | **Full Menu & Price List** | Drag using the handle on the left, or use the **...** menu to delete |
-| Add or remove gallery photos | **Gallery** | **Add item** to upload; drag to reorder |
-| Edit the Meet Sam story or photo | **Meet Sam** | Edit and **Publish** |
-| Change the banner slides, home page sections, or testimonials | **Home Page** | Edit and **Publish** |
-| Post a holiday or monthly special | **Monthly Specials** | **+**, add a start and end date. It shows on the site only between those dates. |
-| Change phone, email, social links, or the order form link | **Contact & Site Settings** | Edit and **Publish** |
-| Change the text customers see after ordering | **Thank You Page** | Edit and **Publish** |
+| Show or hide a message across the top of the site | **Announcement banner** | Type the message, pick a color, switch **Show the banner** on, **Publish** |
+| Change a price | **Prices** | Type the new price (use the search box to find an item), **Publish** |
+| Post a holiday or monthly special | **Monthly specials** | **+**, add a start and end date. It shows on the site only between those dates. |
+| See an order request | **Orders (private)** | Open **New orders**; change the status as you go |
+| Add, pause or remove a coupon code | **Coupons (private)** | **Add item**; saves right away, no Publish needed |
+| Change delivery fees, rush fees, or pickup and delivery times | **Website pages > Order page** | Form tab; weekday and weekend hours are separate |
+| Add, rename, hide or remove a flavor | **Flavors** | **+** to add, or open one to rename. Switch on **Hide this flavor** and **Publish** to take it off the site (menu and order form) without deleting it. To use it, open the item in **Website pages > Menu** and add it under Classic or Specialty flavors |
+| Add a menu item or reorder the menu | **Website pages > Menu** | **Add item**, pick a category; drag to reorder |
+| Add or remove gallery photos | **Website pages > Gallery** | **Add item** to upload; drag to reorder |
+| Edit the Meet Sam story or photo | **Website pages > Meet Sam** | Edit and **Publish** |
+| Change banner slides, home sections, or testimonials | **Website pages > Home page** | Edit and **Publish** |
+| Change phone, email, social links, or the footer | **Settings & extras > Business info & site-wide wording** | Edit and **Publish** |
+| Change the text customers see after ordering | **Website pages > Thank-you page** | Edit and **Publish** |
 
 ## Tips
 - **Nothing goes live until you click Publish** (bottom right).
 - Prices are plain text, so type them exactly as you want them shown, like `$20/dozen` or `Ask for a quote`.
-- A menu item's **Order Button** controls whether the Price List says Order Now, Request Quote, or Schedule Now.
+- A menu item's **Order button** (on Prices) controls whether the Menu page says Order Now, Request Quote, or Schedule Now.
 - Photos: upload the original. The site shrinks them automatically for fast loading.
 - Made a mistake? Open the document, click the clock icon (**History**), and restore an earlier version.
 

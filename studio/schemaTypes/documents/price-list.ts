@@ -16,7 +16,7 @@ export const priceList = defineType({
       type: 'array',
       components: {input: PriceEditor},
       description:
-        'Every menu item is listed below by section. Type the prices, then Publish. One row per menu item. The "Menu item" name must match the item name on the Menu document. A row here replaces any price typed on the item itself.',
+        'Every menu item is listed below by section. Type the new price, then click Publish. A price here replaces any price typed on the item itself in the Menu.',
       of: [
         defineArrayMember({
           type: 'object',

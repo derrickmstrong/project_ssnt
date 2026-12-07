@@ -174,3 +174,25 @@ describe('when Sanity is unreachable', () => {
     expect(container.textContent).toContain('Choose any for our cupcakes and cakes');
   });
 });
+
+describe('announcement banner document', () => {
+  const mount = (announcement, settings = {}) => {
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({ result: { ...RAW, settings: { ...RAW.settings, ...settings }, announcement } }) })
+    );
+    return mountAt('/');
+  };
+
+  test('shows the banner from its own Studio item', async () => {
+    mount({ enabled: true, text: 'Closed for Thanksgiving', tone: 'closed', linkText: 'Order early', linkUrl: '/order' });
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Announcement' }).textContent).toContain('Closed for Thanksgiving'));
+    expect(screen.getByText('Order early').getAttribute('href')).toBe('/order');
+  });
+
+  test('turning it off there hides a banner still turned on in the old Site Settings fields', async () => {
+    mount({ enabled: false, text: 'Hidden message' }, { announcementEnabled: true, announcementText: 'Old message' });
+    await waitFor(() => expect(document.querySelector('header, nav')).not.toBeNull());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('region', { name: 'Announcement' })).toBeNull();
+  });
+});

@@ -55,6 +55,7 @@ const Labeled = ({text, children}: {text: string; children: React.ReactNode}) =>
 export function PriceEditor(props: ArrayOfObjectsInputProps) {
   const client = useClient({apiVersion: '2024-01-01'})
   const [menu, setMenu] = useState<MenuRow[] | null>(null)
+  const [search, setSearch] = useState('')
   const entries = ((props.value as Entry[] | undefined) || []) as Entry[]
 
   useEffect(() => {
@@ -131,10 +132,27 @@ export function PriceEditor(props: ArrayOfObjectsInputProps) {
     )
   }
 
+  const q = norm(search)
   return (
     <div style={{display: 'grid', gap: 28}}>
+      <div style={{...box, gap: 8}}>
+        <p style={{margin: 0, lineHeight: 1.5}}>
+          Type the new price, then click <strong>Publish</strong> (bottom right). The price on the
+          Menu page changes within seconds. Type prices exactly as they should show, for example{' '}
+          <code>$20/dozen</code> or <code>Ask for a quote</code>. Only fill in Classic and Specialty
+          prices for items that have two price levels. Use Size options for things like 8&quot; Round.
+        </p>
+        <input
+          style={field}
+          type='search'
+          value={search}
+          placeholder='Search for an item…'
+          aria-label='Search for an item'
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
       {SECTIONS.map((s) => {
-        const items = menu.filter((m) => m.title && (m.category || 'sweet') === s.value)
+        const items = menu.filter((m) => m.title && (m.category || 'sweet') === s.value && (!q || norm(m.title).includes(q)))
         if (!items.length) return null
         return (
           <section key={s.value} style={{display: 'grid', gap: 12}}>
@@ -143,6 +161,7 @@ export function PriceEditor(props: ArrayOfObjectsInputProps) {
           </section>
         )
       })}
+      {q && !menu.some((m) => norm(m.title).includes(q)) ? <p style={{margin: 0, opacity: 0.8}}>No menu item matches &quot;{search}&quot;.</p> : null}
       {orphans.length ? (
         <section style={{display: 'grid', gap: 12}}>
           <h2 style={{margin: 0, fontSize: 20}}>Not matched to a menu item</h2>

@@ -8,7 +8,6 @@ export const siteSettings = defineType({
   icon: CogIcon,
   groups: [
     {name: 'details', title: 'Business & contact', default: true},
-    {name: 'announcement', title: 'Announcement banner'},
     {name: 'wording', title: 'Site-wide wording'},
   ],
   fields: [
@@ -28,21 +27,24 @@ export const siteSettings = defineType({
       description: 'The form shown on the Order Now page.',
     }),
     defineField({
-      name: 'announcementEnabled', group: 'announcement',
+      name: 'announcementEnabled', hidden: true, // moved to its own item: Announcement banner
+
       title: 'Show the announcement banner',
       type: 'boolean',
       description: 'Turn on to show a banner across the top of every page (specials, closings, delays). Turn off to hide it.',
       initialValue: false,
     }),
     defineField({
-      name: 'announcementText', group: 'announcement',
+      name: 'announcementText', hidden: true, // moved to its own item: Announcement banner
+
       title: 'Announcement',
       type: 'string',
       description: 'Example: "Closed Nov 27-29 for Thanksgiving. Order by Nov 20!"',
       validation: (rule) => rule.max(160),
     }),
     defineField({
-      name: 'announcementTone', group: 'announcement',
+      name: 'announcementTone', hidden: true, // moved to its own item: Announcement banner
+
       title: 'Style',
       type: 'string',
       options: {
@@ -56,13 +58,15 @@ export const siteSettings = defineType({
       initialValue: 'celebrate',
     }),
     defineField({
-      name: 'announcementLinkText', group: 'announcement',
+      name: 'announcementLinkText', hidden: true, // moved to its own item: Announcement banner
+
       title: 'Link text (optional)',
       type: 'string',
       description: 'Example: "See the specials"',
     }),
     defineField({
-      name: 'announcementLinkUrl', group: 'announcement',
+      name: 'announcementLinkUrl', hidden: true, // moved to its own item: Announcement banner
+
       title: 'Link address (optional)',
       type: 'string',
       description: 'A page like /order, /full-menu or /gallery, or a full web address.',

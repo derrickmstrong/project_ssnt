@@ -1,4 +1,5 @@
 import type {CSSProperties, ReactNode} from 'react'
+import {useRouter} from 'sanity/router'
 
 // Plain elements on purpose: no extra dependency, and it follows the Studio's
 // light/dark theme through its CSS variables.
@@ -19,48 +20,76 @@ const Section = ({title, children}: {title: string; children: ReactNode}) => (
   </section>
 )
 
+// Big buttons for the jobs done most often. `go` is the item's id in structure.ts.
+const quick: [string, string, string][] = [
+  ['Announcement banner', 'Show a message across the top of the site', 'announcementBanner'],
+  ['Prices', 'Change what each item costs', 'priceList'],
+  ['Monthly specials', 'Add a holiday or monthly special', 'specials'],
+  ['Flavors', 'Add, rename, hide or remove a flavor', 'flavors'],
+  ['Orders', 'See the order requests that came in', 'orders'],
+  ['Coupons', 'Add or turn off a coupon code', 'couponList'],
+  ['Order page', 'Delivery fees, rush fees, pickup hours', 'pages;orderPage'],
+]
+
+// [what you want to do, where to click, what to do there]
 const rows: [string, string, string][] = [
-  ['Change a price', 'Prices', 'Every menu item is listed by section. Change the price, then Publish.'],
   [
-    'Add a flavor to a menu item',
-    'Full Menu & Price List',
-    'Open the item. Under Classic or Specialty Flavors click Add item and pick from the list. If the flavor is not there, choose Create new. Then Publish.',
+    'Show or hide a message across the top of the site',
+    'Announcement banner',
+    'Type the message, pick a color, switch "Show the banner" on, then Publish. Switch it off and Publish to remove it.',
   ],
   [
-    'Add a new menu item',
-    'Full Menu & Price List',
-    'Click Add item at the bottom and pick a category (Sweets, Treats or Specialty).',
-  ],
-  [
-    'Remove or reorder items',
-    'Full Menu & Price List',
-    'Drag with the handle on the left, or use the ... menu to delete.',
-  ],
-  ['Add or remove gallery photos', 'Gallery', 'Click Add item to upload. Drag to reorder.'],
-  ['Edit the Meet Sam story or photo', 'Meet Sam', 'Edit, then Publish.'],
-  [
-    'Change banner slides, home page sections or testimonials',
-    'Home Page',
-    'Edit, then Publish.',
+    'Change a price',
+    'Prices',
+    'Every menu item is listed by section. Type the new price, then Publish. Use the search box to find an item fast.',
   ],
   [
     'Post a holiday or monthly special',
-    'Monthly Specials',
-    'Click +, then add a start and end date. It shows on the site only between those dates.',
+    'Monthly specials',
+    'Click +, write it, and set a start and end date. It shows on the site only between those dates.',
   ],
   [
-    'Change phone, email, social links or the order form link',
-    'Contact & Site Settings',
+    'See an order request',
+    'Orders (private)',
+    'Open New orders. Change the status as you go (New, Confirmed, Done, Cancelled). Only you can see orders.',
+  ],
+  [
+    'Add, pause or remove a coupon code',
+    'Coupons (private)',
+    'Click Add item to make a code. Choose percent or dollars off, and add dates or a minimum if you want. Turn off "Turned on" to pause one. Publishing is not needed, it saves right away.',
+  ],
+  [
+    'Change delivery fees, rush fees, or the pickup and delivery times',
+    'Website pages > Order page',
+    'Open the Form tab. Weekday hours and weekend hours are separate.',
+  ],
+  [
+    'Add, rename, hide or remove a flavor',
+    'Flavors',
+    'Click +  to add a new flavor, or open one to rename it. To take a flavor off the site without deleting it, switch on "Hide this flavor" and Publish. To put a flavor on a menu item, open the item under Website pages > Menu and add it under Classic or Specialty flavors.',
+  ],
+  [
+    'Add a new menu item or reorder the menu',
+    'Website pages > Menu',
+    'Click Add item and pick a category. Drag with the handle to reorder.',
+  ],
+  ['Add or remove gallery photos', 'Website pages > Gallery', 'Click Add item to upload. Drag to reorder.'],
+  ['Edit the Meet Sam story or photo', 'Website pages > Meet Sam', 'Edit, then Publish.'],
+  ['Change banner slides, sections or testimonials', 'Website pages > Home page', 'Edit, then Publish.'],
+  [
+    'Change phone, email, social links or the footer',
+    'Settings & extras > Business info & site-wide wording',
     'Edit, then Publish.',
   ],
   [
     'Change the message customers see after ordering',
-    'Thank You Page',
+    'Website pages > Thank-you page',
     'Edit, then Publish.',
   ],
 ]
 
 export function HowItWorks() {
+  const router = useRouter()
   return (
     <div style={{padding: 32, overflowY: 'auto', height: '100%', boxSizing: 'border-box'}}>
       <div style={{...stack(32), maxWidth: 720, margin: '0 auto'}}>
@@ -76,7 +105,7 @@ export function HowItWorks() {
           <div style={{...card('rgba(60,180,100,.12)'), ...stack(10)}}>
             <p style={text}>
               <strong>1. Open</strong> the part of the site you want to change from the list on the
-              left.
+              left. The jobs you do most are at the top.
             </p>
             <p style={text}>
               <strong>2. Edit</strong> the text, price or photo. Your changes save automatically as
@@ -95,6 +124,22 @@ export function HowItWorks() {
               <strong>Nothing goes live until you click Publish.</strong> If you edit something and
               the website did not change, you most likely forgot to publish.
             </p>
+          </div>
+        </Section>
+
+        <Section title="Jump straight to">
+          <div style={{display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))'}}>
+            {quick.map(([title, hint, go]) => (
+              <button
+                key={go}
+                type="button"
+                onClick={() => router.navigateUrl({path: `/structure/${go}`})}
+                style={{...card('transparent'), ...stack(4), textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit'}}
+              >
+                <strong style={{fontSize: 16}}>{title}</strong>
+                <span style={{fontSize: 14, opacity: 0.8}}>{hint}</span>
+              </button>
+            ))}
           </div>
         </Section>
 
@@ -118,8 +163,12 @@ export function HowItWorks() {
               <code>$20/dozen</code> or <code>Ask for a quote</code>.
             </p>
             <p style={text}>
-              • A menu item's <strong>Order Button</strong> controls whether the price list says
-              Order Now, Request Quote or Schedule Now.
+              • Order requests save here automatically, even if email is not set up. Check{' '}
+              <strong>Orders (private)</strong> now and then.
+            </p>
+            <p style={text}>
+              • Coupon codes are not case sensitive. A coupon comes off the items only, not delivery,
+              rush or setup fees.
             </p>
             <p style={text}>
               • Photos: upload the original. The site shrinks it automatically so pages load fast.
@@ -131,6 +180,27 @@ export function HowItWorks() {
             <p style={text}>
               • Want to see the result? Open your website in another tab. It updates on its own
               after you publish.
+            </p>
+          </div>
+        </Section>
+
+        <Section title="Something looks wrong?">
+          <div style={stack(10)}>
+            <p style={text}>
+              • <strong>I changed it but the site did not.</strong> Click Publish (bottom right). If it
+              says Published already, wait a few seconds.
+            </p>
+            <p style={text}>
+              • <strong>The banner is not showing.</strong> Check that "Show the banner on the
+              website" is on and that you published.
+            </p>
+            <p style={text}>
+              • <strong>A price is missing on the Menu page.</strong> On Prices, check the item has a
+              price typed in.
+            </p>
+            <p style={text}>
+              • <strong>A coupon says it is not valid.</strong> Check the spelling, that "Turned on"
+              is checked, and the dates.
             </p>
           </div>
         </Section>
