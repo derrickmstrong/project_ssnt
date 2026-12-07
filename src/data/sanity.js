@@ -1,8 +1,12 @@
+import { ORDER_FORM_TEXT } from './orderFormText';
+
 // Minimal Sanity client: one public, read-only GROQ request via the CDN.
 // No dependencies, and no secrets (the dataset is public by design).
 const PROJECT_ID = 'ivv3dymp';
 const DATASET = 'production';
 const API_VERSION = '2025-01-01';
+
+const ORDER_FORM_FIELDS = Object.keys(ORDER_FORM_TEXT).map((k) => `form_${k}`).join(', ');
 
 export const QUERY = `{
   "settings": *[_id == "siteSettings"][0]{
@@ -26,13 +30,14 @@ export const QUERY = `{
     heading, intro, phoneLabel, emailLabel, socialLabel, socialHeading,
     orderCardHeading, orderCardBody, orderCardButton, menuLinkLead, menuLinkText
   },
-  "orderPage": *[_id == "orderPage"][0]{heading, intro},
+  "orderPage": *[_id == "orderPage"][0]{heading, intro, quantityOptions, tableSetupFee, timeStartHour, timeEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, "deliveryZones": deliveryZones[]{label, fee, startingAt, zip}, ${ORDER_FORM_FIELDS}},
   "faq": *[_id == "faqPage"][0]{heading, intro, ctaHeading, ctaBody, ctaButton, "items": items[]{question, answer}},
   "menu": *[_id == "menu"][0].items[]{
     title, category, snippet, description, price, priceAction,
     classicPrice, specialtyPrice, "sizes": sizes[]{label, price},
     "flavors": flavors[]->name, "specialtyFlavors": specialtyFlavors[]->name,
     "imageUrl": image.asset->url,
+    rushLarge, orderQuantityLabel, "orderExtras": orderExtras[]{label, options},
     isFeatured, isBestSeller
   },
   "priceList": *[_id == "priceList"][0].entries[]{
@@ -97,7 +102,23 @@ const shape = (raw) => {
   }
   if (raw.galleryText) out.galleryText = compact(raw.galleryText);
   if (raw.contact) out.contact = compact(raw.contact);
-  if (raw.orderPage) out.orderPage = compact(raw.orderPage);
+  if (raw.orderPage) {
+    const { heading, intro, quantityOptions, deliveryZones, tableSetupFee, timeStartHour, timeEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, ...rest } = raw.orderPage;
+    const formText = {};
+    Object.keys(ORDER_FORM_TEXT).forEach((k) => {
+      if (rest[`form_${k}`]) formText[k] = rest[`form_${k}`];
+    });
+    out.orderPage = compact({ heading, intro });
+    out.orderPage.formText = formText;
+    if (quantityOptions && quantityOptions.length) out.orderPage.quantityOptions = quantityOptions.filter(Boolean);
+    if (deliveryZones && deliveryZones.length) out.orderPage.deliveryZones = deliveryZones.filter((z) => z && z.label);
+    if (typeof tableSetupFee === 'number') out.orderPage.tableSetupFee = tableSetupFee;
+    if (typeof timeStartHour === 'number') out.orderPage.timeStartHour = timeStartHour;
+    if (typeof timeEndHour === 'number') out.orderPage.timeEndHour = timeEndHour;
+    Object.entries({ standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep }).forEach(([k, v]) => {
+      if (typeof v === 'number') out.orderPage[k] = v;
+    });
+  }
   if (raw.faq) {
     out.faq = compact(raw.faq);
     if (!(raw.faq.items || []).length) delete out.faq.items;
@@ -109,6 +130,7 @@ const shape = (raw) => {
       // A flavor deleted in Sanity leaves a null behind; drop those.
       flavors: (m.flavors || []).filter(Boolean),
       specialtyFlavors: (m.specialtyFlavors || []).filter(Boolean),
+      orderExtras: (m.orderExtras || []).filter((e) => e && e.label && (e.options || []).length),
       imageUrl: sized(m.imageUrl, 800),
     }));
     // The Prices document wins over anything typed on the item itself.

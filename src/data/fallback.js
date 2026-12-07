@@ -2,6 +2,8 @@
 // The live site reads from Sanity first. See ./ContentContext.js.
 import { products } from './products';
 import { cta } from './cta';
+import { orderFormDefaults } from './orderFormText';
+import { ORDER_OPTIONS, QUANTITY_OPTIONS, DELIVERY_ZONES, TABLE_SETUP_FEE, TIME_START_HOUR, TIME_END_HOUR, STANDARD_LEAD_BUSINESS_DAYS, RUSH_MIN_DAYS, RUSH_FEE, RUSH_FEE_LARGE, RUSH_LARGE_ITEMS } from './orderOptions';
 import { images } from './images';
 
 const asset = (file) => `${process.env.PUBLIC_URL}/assets/${file}`;
@@ -35,6 +37,9 @@ const menu = products.map((p) => ({
   imageUrl: p.image && p.image !== 'drip.jpg' ? asset(p.image) : '',
   isFeatured: !!p.isFeatured,
   isBestSeller: !!p.isBestSeller,
+  orderQuantityLabel: (ORDER_OPTIONS[p.title] || {}).quantityLabel || '',
+  orderExtras: (ORDER_OPTIONS[p.title] || {}).extras || [],
+  rushLarge: RUSH_LARGE_ITEMS.includes(p.title),
 }));
 
 export const fallback = {
@@ -121,7 +126,7 @@ export const fallback = {
     menuLinkLead: 'Just browsing?',
     menuLinkText: 'See the menu',
   },
-  orderPage: { heading: 'Order Now', intro: '' },
+  orderPage: { heading: 'Order Now', intro: '', formText: orderFormDefaults, quantityOptions: QUANTITY_OPTIONS, deliveryZones: DELIVERY_ZONES, tableSetupFee: TABLE_SETUP_FEE, timeStartHour: TIME_START_HOUR, timeEndHour: TIME_END_HOUR, standardLeadDays: STANDARD_LEAD_BUSINESS_DAYS, rushMinDays: RUSH_MIN_DAYS, rushFee: RUSH_FEE, rushFeeLarge: RUSH_FEE_LARGE },
   menu,
   gallery: images,
   home: {

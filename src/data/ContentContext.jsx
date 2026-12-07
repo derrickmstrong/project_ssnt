@@ -16,7 +16,11 @@ const merge = (live) => ({
   galleryText: { ...fallback.galleryText, ...(live.galleryText || {}) },
   contact: { ...fallback.contact, ...(live.contact || {}) },
   faq: { ...fallback.faq, ...(live.faq || {}) },
-  orderPage: { ...fallback.orderPage, ...(live.orderPage || {}) },
+  orderPage: {
+    ...fallback.orderPage,
+    ...(live.orderPage || {}),
+    formText: { ...fallback.orderPage.formText, ...((live.orderPage || {}).formText || {}) },
+  },
   gallery: live.gallery || fallback.gallery,
   home: { ...fallback.home, ...(live.home || {}) },
   meetSam: { ...fallback.meetSam, ...(live.meetSam || {}) },
