@@ -235,7 +235,7 @@ const OrderForm = ({ endpoint }) => {
   };
   const qtyText = (r) => (r.qty ? `${r.qty}${unitOf(r.name) ? ` ${unitOf(r.name)}` : ''} ×` : '');
   const rowText = (r) => `${r.qty ? `${qtyText(r)} ` : ''}${r.name}${r.detail ? ` (${r.detail})` : ''}`;
-  const totalText = `${t.summaryTotal}: ${summary.startingAt ? `${sw} ` : ''}${money(summary.total)}${summary.unpriced ? ` (${t.summaryPlusQuoted.toLowerCase()})` : ''}`;
+  const totalText = `${t.summaryTotal}: ${summary.startingAt ? `${sw} ` : ''}${money(summary.total)}${summary.unpriced ? ` (not final, ${t.summaryQuote.toLowerCase()})` : ''}`;
   const estimateLines = [
     ...summary.rows.map((r) => `${rowText(r)}: ${r.amount !== null ? rowAmount(r) : r.status === 'quote' ? t.summaryQuote : '-'}`),
     ...summary.addOns.map((a) => `${a.id === 'setup' ? t.tableSetup : a.id === 'rush' ? t.summaryRush : a.name}: ${a.startingAt ? `${sw} ` : ''}${money(a.amount)}`),
@@ -471,10 +471,7 @@ const OrderForm = ({ endpoint }) => {
               </div>
             ) : null}
             {summary.unpriced ? (
-              <div data-summary-quoted className='-mt-1 flex items-baseline justify-between gap-3 text-sm text-muted-foreground'>
-                <span>{t.summaryPlusQuoted}</span>
-                <span className='text-right'>{summary.rows.filter((r) => r.status === 'quote').map((r) => r.name).join(', ')}</span>
-              </div>
+              <p data-summary-quoted className='-mt-1 m-0 text-right text-sm text-muted-foreground'>{t.summaryPlusQuoted} {summary.rows.filter((r) => r.status === 'quote').map((r) => r.name).join(', ')}</p>
             ) : null}
             <div data-summary-details className='grid gap-3 border-t border-border pt-3'>
               <span className='text-sm font-semibold text-muted-foreground'>{t.summaryDetails}</span>
