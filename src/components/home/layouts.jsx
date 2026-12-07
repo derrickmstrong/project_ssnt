@@ -95,10 +95,7 @@ const StoryPanels = () => {
           <section key={item.heading} className={cn('overflow-hidden py-14 md:py-24', i % 2 === 0 ? 'bg-muted/60' : 'bg-background')}>
             <div className='mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:gap-16'>
               <Reveal from={flip ? 'left' : 'right'} className={cn(flip && 'md:order-2')}>
-                <p className='m-0 font-script text-6xl leading-none text-primary md:text-8xl' aria-hidden='true'>
-                  {String(i + 1).padStart(2, '0')}
-                </p>
-                <h2 className='mb-0 mt-2 font-heading text-3xl font-semibold leading-tight md:text-5xl'>{item.heading}</h2>
+                <h2 className='m-0 font-heading text-3xl font-semibold leading-tight md:text-5xl'>{item.heading}</h2>
                 <p className='mb-6 mt-5 whitespace-pre-line text-lg leading-relaxed text-muted-foreground'>{item.message}</p>
                 <StoryLink item={item} />
               </Reveal>
@@ -116,54 +113,104 @@ const StoryPanels = () => {
   );
 };
 
+const Polaroid = ({ src, caption, rotate = 0, delay = 0, className, to }) => {
+  const body = (
+    <figure className='m-0 rounded-sm bg-white p-3 pb-4 text-brownie shadow-xl transition-transform duration-300 hover:!rotate-0 hover:scale-105' style={{ transform: `rotate(${rotate}deg)` }}>
+      <span aria-hidden='true' className='absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 bg-secondary/70' />
+      {src ? <img src={src} alt='' loading='lazy' className='aspect-square w-full object-cover' /> : null}
+      {caption ? <figcaption className='mt-3 text-center font-script text-3xl leading-none'>{caption}</figcaption> : null}
+    </figure>
+  );
+  return (
+    <div className={cn('floaty relative', className)} style={{ '--d': `${delay}s`, '--r': '0deg' }}>
+      {to ? <Link to={to} className='block no-underline'>{body}</Link> : body}
+    </div>
+  );
+};
+
+const TILTS = [-5, 4, -3, 5, -4];
+
+// "Fan favorites" as taped polaroids.
+const ScrapFavorites = () => {
+  const { featured, featuredHeading } = useHome();
+  if (!featured.length) return null;
+  return (
+    <section className='bg-muted/60 py-16 md:py-24'>
+      <div className='mx-auto max-w-6xl px-4'>
+        {featuredHeading ? <Reveal><h2 className='mb-12 mt-0 text-center font-script text-5xl font-normal md:text-7xl'>{featuredHeading}</h2></Reveal> : null}
+        <div className='grid gap-10 sm:grid-cols-3'>
+          {featured.map((item, i) => (
+            <Reveal key={item.title} delay={i * 120}><Polaroid src={item.imageUrl} caption={item.title} rotate={TILTS[(i + 2) % 5]} delay={-i} to='/order' /></Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// Story cards as taped paper notes.
+const ScrapStories = () => {
+  const { stories } = useHome();
+  return (
+    <section className='mx-auto flex max-w-5xl flex-col gap-16 px-4 py-16 md:py-24'>
+      {stories.map((item, i) => (
+        <Reveal key={item.heading} from={i % 2 ? 'right' : 'left'}>
+          <article className={cn('relative grid items-center gap-8 rounded-sm bg-white p-8 text-brownie shadow-xl md:grid-cols-[1fr_auto] md:p-12', i % 2 ? 'md:rotate-1' : 'md:-rotate-1')}>
+            <span aria-hidden='true' className='absolute -top-3 left-10 h-6 w-24 -rotate-2 bg-primary/70' />
+            <div>
+              <h2 className='m-0 font-heading text-3xl font-semibold md:text-4xl'>{item.heading}</h2>
+              <p className='mb-5 mt-4 whitespace-pre-line text-lg leading-relaxed text-brownie/80'>{item.message}</p>
+              <StoryLink item={item} />
+            </div>
+            {item.imageUrl ? <img src={item.imageUrl} alt={item.imageAlt || ''} loading='lazy' className='size-48 rounded-sm object-cover md:size-56' /> : null}
+          </article>
+        </Reveal>
+      ))}
+    </section>
+  );
+};
+
+// A slow-scrolling strip of gallery photos.
+const GalleryMarquee = () => {
+  const { photos, slides } = useHome();
+  const items = (photos.length ? photos : slides.map((s) => s.imageUrl)).filter(Boolean).slice(0, 14);
+  if (!items.length) return null;
+  return (
+    <section className='overflow-hidden py-10 md:py-14' aria-hidden='true'>
+      <Marquee duration={items.length * 5}>
+        {items.map((src, i) => (
+          <img key={`${src}-${i}`} src={src} alt='' loading='lazy' className={cn('mr-4 size-44 shrink-0 rounded-3xl object-cover shadow-md md:size-60', i % 2 ? 'mt-6' : '-mt-2')} />
+        ))}
+      </Marquee>
+    </section>
+  );
+};
+
 /* ===================== 1. Cinematic (updated) ===================== */
 export const Cinematic = () => {
-  const { slides, first, heading, tagline, featured, featuredHeading } = useHome();
-  const titles = featured.map((f) => f.title);
+  const { slides, first, heading, tagline } = useHome();
   return (
     <>
       <section className='relative isolate overflow-hidden bg-brownie text-creamy'>
         <div className='floaty absolute -left-24 top-1/3 -z-10 size-96 rounded-full bg-primary/25 blur-3xl' aria-hidden='true' />
         <div className='floaty absolute -bottom-24 right-1/4 -z-10 size-80 rounded-full bg-secondary/20 blur-3xl' style={{ '--d': '-3s' }} aria-hidden='true' />
         <Drip className='right-0 top-0 z-10 w-[700px] max-w-none sm:w-[900px] lg:w-[1100px]' />
-        <div className='mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:min-h-[min(82svh,46rem)] md:grid-cols-[1fr_1.05fr] md:gap-14 md:py-16'>
+        <div className='mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:min-h-[min(82svh,46rem)] md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] md:gap-10 md:py-16'>
           <div>
-            <h1 className='rise m-0 font-script text-6xl font-normal leading-[1.02] md:text-8xl'>{heading}</h1>
-            {tagline ? <p className='rise mb-0 mt-5 max-w-md text-xl text-creamy/90' style={{ '--d': '150ms' }}>{tagline}</p> : null}
+            <h1 className='rise m-0 font-script text-6xl font-normal leading-[1.02] md:text-6xl lg:text-7xl'>{heading}</h1>
+            {tagline ? <p className='rise mb-0 mt-5 max-w-md text-lg text-creamy/90' style={{ '--d': '150ms' }}>{tagline}</p> : null}
             <div className='rise mt-9 flex flex-wrap gap-3' style={{ '--d': '300ms' }}>
               <OrderButton />
               <SlideLink slide={first} className='border-creamy bg-transparent text-creamy hover:bg-creamy/15 hover:text-creamy' />
             </div>
           </div>
-          <SlideCarousel slides={slides} className='rise aspect-[4/5] w-full md:ml-auto md:max-w-xl' />
+          <SlideCarousel slides={slides} className='rise aspect-[4/5] w-full sm:aspect-[5/4] md:aspect-[4/3]' />
         </div>
       </section>
 
-      <TitleTicker titles={titles} className='bg-primary py-3 font-heading text-lg uppercase tracking-widest text-primary-foreground' />
-
-      {featured.length ? (
-        <section className='mx-auto max-w-6xl px-4 py-16 md:py-24'>
-          {featuredHeading ? (
-            <Reveal><h2 className='mb-12 mt-0 text-center font-heading text-4xl font-semibold md:text-5xl'>{featuredHeading}</h2></Reveal>
-          ) : null}
-          <div className='grid gap-6 md:grid-cols-3'>
-            {featured.map((item, i) => (
-              <Reveal key={item.title} delay={i * 120} className={cn(i === 1 && 'md:-translate-y-8')}>
-                <Link to='/order' className='group relative block aspect-[3/4] overflow-hidden rounded-[2rem] bg-card text-creamy no-underline shadow-lg'>
-                  {item.imageUrl ? <img src={item.imageUrl} alt='' loading='lazy' className='size-full object-cover transition-transform duration-700 group-hover:scale-110' /> : null}
-                  <span className='absolute left-4 top-4 flex size-10 items-center justify-center rounded-full bg-primary font-heading font-semibold text-primary-foreground'>{i + 1}</span>
-                  <span className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-brownie/95 via-brownie/60 to-transparent p-6 pt-24'>
-                    <span className='block font-heading text-2xl font-semibold'>{item.title}</span>
-                    {item.snippet ? <span className='mt-1 block max-h-0 overflow-hidden text-sm opacity-0 transition-all duration-500 group-hover:max-h-20 group-hover:opacity-100'>{item.snippet}</span> : null}
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <StoryPanels />
+      <ScrapFavorites />
+      <GalleryMarquee />
+      <ScrapStories />
       <div className='bg-muted/60'><Testimonial /></div>
       <OrderBand />
     </>
@@ -228,25 +275,9 @@ export const MarqueeLayout = () => {
   );
 };
 
-/* ===================== 3. Scrapbook: taped polaroids ===================== */
-const Polaroid = ({ src, caption, rotate = 0, delay = 0, className, to }) => {
-  const body = (
-    <figure className='m-0 rounded-sm bg-white p-3 pb-4 text-brownie shadow-xl transition-transform duration-300 hover:!rotate-0 hover:scale-105' style={{ transform: `rotate(${rotate}deg)` }}>
-      <span aria-hidden='true' className='absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 bg-secondary/70' />
-      {src ? <img src={src} alt='' loading='lazy' className='aspect-square w-full object-cover' /> : null}
-      {caption ? <figcaption className='mt-3 text-center font-script text-3xl leading-none'>{caption}</figcaption> : null}
-    </figure>
-  );
-  return (
-    <div className={cn('floaty relative', className)} style={{ '--d': `${delay}s`, '--r': '0deg' }}>
-      {to ? <Link to={to} className='block no-underline'>{body}</Link> : body}
-    </div>
-  );
-};
-
 export const Scrapbook = () => {
-  const { slides, first, heading, tagline, featured, featuredHeading, stories } = useHome();
-  const tilts = [-5, 4, -3, 5, -4];
+  const { slides, first, heading, tagline } = useHome();
+  const tilts = TILTS;
   return (
     <>
       <section className='relative isolate overflow-hidden'>
@@ -266,34 +297,8 @@ export const Scrapbook = () => {
         </div>
       </section>
 
-      {featured.length ? (
-        <section className='bg-muted/60 py-16 md:py-24'>
-          <div className='mx-auto max-w-6xl px-4'>
-            {featuredHeading ? <Reveal><h2 className='mb-12 mt-0 text-center font-script text-5xl font-normal md:text-7xl'>{featuredHeading}</h2></Reveal> : null}
-            <div className='grid gap-10 sm:grid-cols-3'>
-              {featured.map((item, i) => (
-                <Reveal key={item.title} delay={i * 120}><Polaroid src={item.imageUrl} caption={item.title} rotate={tilts[(i + 2) % 5]} delay={-i} to='/order' /></Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className='mx-auto flex max-w-5xl flex-col gap-16 px-4 py-16 md:py-24'>
-        {stories.map((item, i) => (
-          <Reveal key={item.heading} from={i % 2 ? 'right' : 'left'}>
-            <article className={cn('relative grid items-center gap-8 rounded-sm bg-white p-8 text-brownie shadow-xl md:grid-cols-[1fr_auto] md:p-12', i % 2 ? 'md:rotate-1' : 'md:-rotate-1')}>
-              <span aria-hidden='true' className='absolute -top-3 left-10 h-6 w-24 -rotate-2 bg-primary/70' />
-              <div>
-                <h2 className='m-0 font-heading text-3xl font-semibold md:text-4xl'>{item.heading}</h2>
-                <p className='mb-5 mt-4 whitespace-pre-line text-lg leading-relaxed text-brownie/80'>{item.message}</p>
-                <StoryLink item={item} />
-              </div>
-              {item.imageUrl ? <img src={item.imageUrl} alt={item.imageAlt || ''} loading='lazy' className='size-48 rounded-sm object-cover md:size-56' /> : null}
-            </article>
-          </Reveal>
-        ))}
-      </section>
+      <ScrapFavorites />
+      <ScrapStories />
       <div className='bg-muted/60'><Testimonial /></div>
       <OrderBand />
     </>
@@ -330,7 +335,6 @@ export const ScrollStory = () => {
             <article key={c.id} className='sticky mb-8 grid overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl md:min-h-[26rem] md:grid-cols-2'
               style={{ top: `${5 + i * 1.1}rem` }}>
               <div className={cn('flex flex-col justify-center gap-4 p-8 md:p-12', i % 2 && 'md:order-2')}>
-                <span className='font-script text-5xl leading-none text-primary' aria-hidden='true'>{String(i + 1).padStart(2, '0')}</span>
                 <h3 className='m-0 font-heading text-3xl font-semibold'>{c.title}</h3>
                 {c.text ? <p className='m-0 line-clamp-6 whitespace-pre-line text-muted-foreground'>{c.text}</p> : null}
                 {c.to && c.cta ? <Button asChild className='h-11 w-fit px-6'><Link to={c.to}>{c.cta}</Link></Button> : null}

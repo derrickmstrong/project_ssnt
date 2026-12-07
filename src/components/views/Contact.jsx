@@ -10,7 +10,7 @@ import { SocialLinks, telHref } from '../site/social';
 import { useContent } from '../../data/ContentContext';
 
 const ContactCard = ({ icon: Icon, label, children }) => (
-  <div className='flex items-center gap-4 rounded-2xl border border-border bg-card p-5 md:p-6'>
+  <div className='flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md md:p-6'>
     <span className='flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground'>
       <Icon className='size-5' aria-hidden />
     </span>
@@ -63,21 +63,20 @@ const Contact = () => {
           </div>
         </div>
 
-        <aside className='rounded-3xl bg-primary p-7 text-primary-foreground md:p-8'>
-          <h2 className='m-0 font-heading text-3xl font-semibold'>
+        <aside className='relative overflow-hidden rounded-3xl bg-brownie p-7 text-creamy shadow-xl md:sticky md:top-28 md:p-9 md:pt-20'>
+          <span className='floaty pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-secondary/25 blur-2xl' aria-hidden='true' />
+          <h2 className='relative m-0 font-script text-5xl font-normal leading-tight'>
             {contact.orderCardHeading}
           </h2>
-          <p className='mb-6 mt-3 whitespace-pre-line text-lg'>{contact.orderCardBody}</p>
-          <Button
-            asChild
-            className='h-12 bg-foreground px-7 text-base text-background hover:bg-foreground/90'>
+          <p className='relative mb-6 mt-3 whitespace-pre-line text-lg text-creamy/90'>{contact.orderCardBody}</p>
+          <Button asChild className='relative h-12 px-7 text-base'>
             <Link to='/order'>{contact.orderCardButton}</Link>
           </Button>
-          <p className='mb-0 mt-5 text-sm'>
+          <p className='relative mb-0 mt-5 text-sm text-creamy/90'>
             {contact.menuLinkLead}{' '}
             <Link
               to='/full-menu'
-              className='font-semibold text-primary-foreground underline underline-offset-4'>
+              className='font-semibold text-creamy underline decoration-secondary decoration-2 underline-offset-4'>
               {contact.menuLinkText}
             </Link>
           </p>

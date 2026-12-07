@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Info } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useScrollTop } from '@/lib/useScrollTop';
@@ -86,6 +85,31 @@ const Pills = ({ label, items, tone }) => (
     </ul>
   </div>
 );
+
+// Closing note (extra fees and the like). The first line is the headline of the
+// note; any further lines follow it in smaller type.
+const MenuNote = ({ heading, text }) => {
+  const [first, ...rest] = text
+    .replace(/^\s*note:\s*/i, '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return (
+    <section
+      aria-labelledby='menu-note'
+      className='relative overflow-hidden rounded-[2rem] border-2 border-dashed border-primary bg-primary/10 px-6 py-8 text-center md:px-12 md:py-12'>
+      <h2 id='menu-note' className='m-0 font-script text-4xl font-normal md:text-5xl'>
+        {heading}
+      </h2>
+      <p className='mx-auto mb-0 mt-4 max-w-xl font-heading text-xl font-medium leading-snug md:text-2xl'>
+        {first}
+      </p>
+      {rest.length ? (
+        <p className='mx-auto mb-0 mt-2 max-w-xl text-base text-muted-foreground'>{rest.join(' ')}</p>
+      ) : null}
+    </section>
+  );
+};
 
 const FlavorsPanel = ({ shared, text }) => (
   <div className='mb-6 rounded-3xl border border-border bg-card p-6 md:p-7'>
@@ -307,15 +331,7 @@ const FullMenu = () => {
           );
         })}
 
-        {settings.priceListNote ? (
-          <section aria-labelledby='menu-note' className='rounded-3xl border border-border bg-muted/60 p-6 md:p-8'>
-            <h2 id='menu-note' className='m-0 flex items-center gap-2 font-heading text-2xl font-semibold'>
-              <Info className='size-5 shrink-0' aria-hidden />
-              {menuText.noteHeading}
-            </h2>
-            <Paragraphs text={settings.priceListNote} className='mb-0 mt-3 max-w-2xl text-muted-foreground' />
-          </section>
-        ) : null}
+        {settings.priceListNote ? <MenuNote heading={menuText.noteHeading} text={settings.priceListNote} /> : null}
       </div>
     </Page>
   );
