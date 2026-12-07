@@ -212,6 +212,8 @@ export const fallback = {
     heading: 'Thank You',
     homeButtonText: 'Back to home',
     galleryButtonText: 'See our gallery',
+    recapHeading: 'Your order request',
+    contactLine: 'We will contact you at',
     body:
       "We appreciate you choosing Sam's Sweets and Treats!\n\nWe will review your order information and contact you within 48 hrs. to provide a final quote and confirm your information (if required).\n\nHave a great day!\n\n😍🍰🎂🍪😍\n\nYour Friendly Neighborhood Baker,\nSam",
   },

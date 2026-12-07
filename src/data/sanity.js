@@ -68,7 +68,7 @@ export const QUERY = `{
     "photoHotspot": photo.hotspot{x, y},
     photoFadePercent, photoOpacityPercent, photoVerticalPercent, photoWidthPercent, primaryButtonText, secondaryButtonText
   },
-  "thankYou": *[_id == "thankYouPage"][0]{heading, body, homeButtonText, galleryButtonText},
+  "thankYou": *[_id == "thankYouPage"][0]{heading, body, recapHeading, contactLine, homeButtonText, galleryButtonText},
   "specials": *[_type == "special" && startDate <= $today && endDate >= $today]
     | order(startDate asc){title, body, startDate, endDate}
 }`;

@@ -88,6 +88,8 @@ describe('order page', () => {
     await new Promise((r) => setTimeout(r, 2100)); // the bot-speed guard
     fireEvent.submit(container.querySelector('form'));
     await waitFor(() => expect(window.location.pathname).toBe('/thankyou'));
+    await waitFor(() => expect(document.querySelector('[data-order-recap]')).not.toBeNull());
+    expect(document.querySelector('[data-order-recap]').textContent).toContain('ada@example.com');
     const call = fetchMock.mock.calls.find(([u]) => String(u).includes('/api/order'));
     const sent = JSON.parse(call[1].body);
     expect(sent.firstName).toBe('Ada');
@@ -367,5 +369,16 @@ describe('real zip distance table', () => {
     expect(ZIP_MILES['30301']).toBeLessThan(110);
     expect(ZIP_MILES['10001']).toBeUndefined();
     expect(Math.max(...Object.values(ZIP_MILES))).toBeLessThanOrEqual(200);
+  });
+});
+
+describe('api/order same-origin', () => {
+  test('a page on the function\'s own host is allowed without being listed', async () => {
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } };
+    await handler({ method: 'POST', headers: { origin: 'https://my-app.vercel.app', host: 'my-app.vercel.app' }, body: {} }, res);
+    expect(res.code).toBe(400); // got past the origin check to validation
+    const other = { ...res, headers: {} };
+    await handler({ method: 'POST', headers: { origin: 'https://evil.example', host: 'my-app.vercel.app' }, body: {} }, other);
+    expect(other.code).toBe(403);
   });
 });

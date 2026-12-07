@@ -153,7 +153,19 @@ const OrderForm = ({ endpoint }) => {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        navigate('/thankyou');
+        navigate('/thankyou', {
+          state: {
+            recap: {
+              name: values.firstName.trim(),
+              email: values.email.trim(),
+              phone: values.phone.trim(),
+              when: [prettyDate(values.date), values.time].filter(Boolean).join(' at '),
+              how: delivery ? t.delivery : t.pickup,
+              lines: estimateRef.current.lines,
+              total: estimateRef.current.total,
+            },
+          },
+        });
         return;
       }
       if (res.status === 400 && Array.isArray(data.fields)) {
