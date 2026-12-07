@@ -20,7 +20,7 @@ export const useNavLinks = () => {
 };
 
 const linkClass =
-  'rounded-md px-3 py-2 text-sm font-medium text-foreground/75 no-underline transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground';
+  'rounded-md px-3 py-2 text-sm font-medium text-creamy/80 no-underline transition-colors hover:bg-creamy/10 hover:text-creamy aria-[current=page]:bg-creamy/15 aria-[current=page]:text-creamy';
 
 const Header = () => {
   const { settings, specials } = useContent();
@@ -41,19 +41,13 @@ const Header = () => {
         </button>
       ) : null}
 
-      <div className='sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur'>
+      <div className='sticky top-0 z-40 border-b border-creamy/10 bg-brownie text-creamy shadow-md'>
         <nav
           aria-label='Main'
           className='mx-auto flex h-16 max-w-6xl items-center gap-2 px-4'>
           <Link
             to='/'
-            className='mr-2 flex items-center gap-2.5 text-foreground no-underline'>
-            <img
-              src={`${process.env.PUBLIC_URL}/assets/logo.png`}
-              alt=''
-              width='36'
-              height='36'
-            />
+            className='mr-2 flex items-center gap-2.5 text-creamy no-underline'>
             <span className='font-script text-2xl leading-none'>
               {settings.businessName}
             </span>

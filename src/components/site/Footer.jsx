@@ -8,13 +8,13 @@ import { useNavLinks } from './Header';
 import { SocialLinks, telHref } from './social';
 
 const footLink =
-  'text-sm text-foreground/75 no-underline transition-colors hover:text-foreground hover:underline';
+  'text-sm text-creamy/80 no-underline transition-colors hover:text-creamy hover:underline';
 
 const Footer = () => {
   const { settings } = useContent();
   const navLinks = useNavLinks();
   return (
-    <footer className='border-t border-border bg-muted/60'>
+    <footer className='bg-brownie text-creamy'>
       <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3'>
         <div>
           <div className='flex items-center gap-2.5'>
@@ -28,7 +28,7 @@ const Footer = () => {
               {settings.businessName}
             </span>
           </div>
-          <p className='mb-4 mt-3 max-w-xs text-sm text-muted-foreground'>
+          <p className='mb-4 mt-3 max-w-xs text-sm text-creamy/70'>
             {settings.footerTagline}
           </p>
           <SocialLinks />
@@ -61,7 +61,7 @@ const Footer = () => {
           <ul className='m-0 flex list-none flex-col gap-2 p-0'>
             {settings.phone ? (
               <li className='flex items-center gap-2'>
-                <Phone className='size-4 text-muted-foreground' aria-hidden />
+                <Phone className='size-4 text-creamy/70' aria-hidden />
                 <a href={telHref(settings.phone)} className={footLink}>
                   {settings.phone}
                 </a>
@@ -69,7 +69,7 @@ const Footer = () => {
             ) : null}
             {settings.email ? (
               <li className='flex items-center gap-2'>
-                <Mail className='size-4 text-muted-foreground' aria-hidden />
+                <Mail className='size-4 text-creamy/70' aria-hidden />
                 <a href={`mailto:${settings.email}`} className={footLink}>
                   {settings.email}
                 </a>
@@ -79,8 +79,8 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className='border-t border-border'>
-        <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-muted-foreground'>
+      <div className='border-t border-creamy/15'>
+        <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-creamy/70'>
           <p className='m-0'>
             &copy; {settings.copyrightStartYear}-{new Date().getFullYear()}{' '}
             {settings.businessName}
@@ -89,6 +89,7 @@ const Footer = () => {
             type='button'
             variant='ghost'
             size='sm'
+            className='text-creamy hover:bg-creamy/10 hover:text-creamy'
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <ArrowUp aria-hidden /> Back to top
           </Button>

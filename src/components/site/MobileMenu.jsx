@@ -29,7 +29,7 @@ const MobileMenu = ({ links }) => {
         <Button
           variant='ghost'
           size='icon'
-          className='ml-auto size-11 md:hidden'
+          className='ml-auto size-11 text-creamy hover:bg-creamy/10 hover:text-creamy md:hidden'
           aria-label='Open menu'>
           <Menu className='size-6' aria-hidden />
         </Button>
