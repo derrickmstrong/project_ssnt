@@ -14,13 +14,23 @@ export const meetSam = defineType({
   fields: [
     defineField({name: 'heading', type: 'string', initialValue: 'Meet Sam', group: 'story'}),
     defineField({
-      name: 'bio',
+      name: 'intro',
+      title: 'Intro',
+      type: 'text',
+      rows: 4,
+      group: 'story',
+      description: 'The opening paragraph, shown larger at the top of the page.',
+    }),
+    defineField({
+      name: 'body',
+      title: 'Body',
       type: 'text',
       rows: 14,
       group: 'story',
       description:
-        'Leave a blank line between paragraphs. The first paragraph is shown larger. A single very long block is split into short paragraphs automatically.',
+        'The rest of the story. Leave a blank line between paragraphs. A single very long block is split into short paragraphs automatically.',
     }),
+    defineField({name: 'bio', type: 'text', hidden: true, group: 'story', description: 'Old combined text, replaced by Intro and Body.'}),
     defineField({
       name: 'photo',
       type: 'image',
@@ -38,6 +48,26 @@ export const meetSam = defineType({
       validation: (rule) => rule.min(0).max(60),
       description:
         "How much of the photo's left edge fades into the page (its bottom edge on phones). 0 is a hard edge, 25 is the default, 60 is a very soft fade.",
+    }),
+    defineField({
+      name: 'photoOpacityPercent',
+      title: 'Photo strength (%)',
+      type: 'number',
+      group: 'photo',
+      initialValue: 65,
+      validation: (rule) => rule.min(10).max(100),
+      description:
+        'How solid the whole photo is. 100 is full strength, lower values wash the entire photo into the page background. Between 10 and 100.',
+    }),
+    defineField({
+      name: 'photoVerticalPercent',
+      title: 'Photo position up/down (%)',
+      type: 'number',
+      group: 'photo',
+      initialValue: 80,
+      validation: (rule) => rule.min(0).max(100),
+      description:
+        'Slides the picture inside its frame. Higher numbers move the picture UP, lower numbers move it down. 0 is the starting position and 100 lifts it the most.',
     }),
     defineField({
       name: 'photoWidthPercent',

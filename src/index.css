@@ -118,6 +118,17 @@
    into the page (the right edge stays crisp). --photo-w and --fade come from
    Sanity (Meet Sam > Photo). */
 @layer components {
+  /* Meet Sam: fades into the page only on its inner side (left on wide screens, bottom on phones). */
+  .photo-fade-side {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade, 10%)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade, 10%)), transparent);
+  }
+  @media (min-width: 768px) {
+    .photo-fade-side {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade, 10%));
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade, 10%));
+    }
+  }
   .photo-fade {
     -webkit-mask-image:
       linear-gradient(to right, transparent, #000 var(--fade, 10%)),
@@ -129,14 +140,6 @@
       linear-gradient(to bottom, transparent, #000 var(--fade, 10%)),
       linear-gradient(to top, transparent, #000 var(--fade, 10%));
     mask-composite: intersect;
-  }
-  .meet-grid {
-    display: grid;
-  }
-  @media (min-width: 768px) {
-    .meet-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--photo-w, 45%), 56rem));
-    }
   }
 }
 

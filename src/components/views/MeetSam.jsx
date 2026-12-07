@@ -14,33 +14,39 @@ const clamp = (n, lo, hi, fallback) =>
 const MeetSam = () => {
   const { meetSam, settings } = useContent();
   useScrollTop();
-  const [lead, ...rest] = toParagraphs(meetSam.bio);
+  // Intro and Body are separate fields. Older content kept it all in one "bio".
+  const legacy = meetSam.intro || meetSam.body ? [] : toParagraphs(meetSam.bio);
+  const lead = meetSam.intro || legacy[0];
+  const rest = meetSam.intro || meetSam.body ? toParagraphs(meetSam.body) : legacy.slice(1);
   // Photo size and edge fade are set in Sanity (Meet Sam > Photo).
   const fade = clamp(meetSam.photoFadePercent, 0, 40, 10);
   const width = clamp(meetSam.photoWidthPercent, 25, 65, 45);
+  const vertical = clamp(meetSam.photoVerticalPercent, 0, 100, 80);
+  const focusX = (meetSam.photoFocus || '50% 40%').split(' ')[0];
+  const strength = clamp(meetSam.photoOpacityPercent, 10, 100, 65);
 
   return (
     <Page>
       <title>{`${meetSam.heading} - ${settings.businessName}`}</title>
-      <PageHeader title={meetSam.heading} />
+      {/* The photo runs the full height of the page on the right (no drip on this page). */}
+      <div className='meet-grid relative -mb-10 md:-mb-14' style={{ '--fade': `${fade}%`, '--photo-w': `${width}%` }}>
+        <PageHeader title={meetSam.heading} noDrip />
 
-      <div
-        className='meet-grid pt-4 md:pt-2'
-        style={{ '--fade': `${fade}%`, '--photo-w': `${width}%` }}>
         {meetSam.photoUrl ? (
-          <div className='relative order-first min-h-[26rem] md:order-2 md:min-h-[36rem]'>
-            <div className='photo-fade absolute inset-0'>
+          <div className='relative min-h-[26rem] md:absolute md:inset-y-0 md:right-0 md:min-h-0 md:w-[var(--photo-w)]'>
+            <div className='photo-fade-side absolute inset-0 overflow-hidden' style={{ opacity: strength / 100 }}>
+              {/* The picture is 12% taller than its frame so it has room to slide up. */}
               <img
                 src={meetSam.photoUrl}
                 alt=''
-                className='size-full object-cover'
-                style={{ objectPosition: meetSam.photoFocus || '50% 40%' }}
+                className='absolute inset-x-0 w-full object-cover'
+                style={{ height: '112%', top: `-${(vertical * 12) / 100}%`, objectPosition: `${focusX} 40%` }}
               />
             </div>
           </div>
         ) : null}
 
-        <div className='px-4 pb-4 pt-8 md:order-1 md:pb-8 md:pl-[max(1rem,calc((100vw-72rem)/2+1rem))] md:pr-12 md:pt-6'>
+        <div className='relative px-4 pb-4 pt-8 md:pb-8 md:pl-[max(1rem,calc((100vw-72rem)/2+1rem))] md:pr-[calc(var(--photo-w)+2rem)] md:pt-2'>
           <div className='max-w-2xl'>
             {lead ? (
               <p className='m-0 font-heading text-xl font-medium leading-relaxed md:text-2xl'>
