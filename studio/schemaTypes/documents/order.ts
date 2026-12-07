@@ -75,6 +75,7 @@ export const order = defineType({
     }),
     defineField({name: 'estimateLines', title: 'Estimate shown to the customer', type: 'array', of: [defineArrayMember({type: 'string'})], readOnly: true}),
     defineField({name: 'estimateTotal', type: 'string', readOnly: true}),
+    defineField({name: 'couponCode', title: 'Coupon code used', type: 'string', readOnly: true}),
     defineField({name: 'allergies', type: 'text', rows: 2, readOnly: true}),
     defineField({name: 'notes', title: 'Special instructions', type: 'text', rows: 4, readOnly: true}),
   ],

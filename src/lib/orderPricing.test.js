@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { buildSummary, unitPrice, quantityNumber, money, timeSlots, orderTiming, deliveryQuote } from './orderPricing';
+import { buildSummary, unitPrice, quantityNumber, money, timeSlots, orderTiming, deliveryQuote, couponDiscount } from './orderPricing';
 
 const menu = [
   { title: 'Cupcakes', price: '$$', classicPrice: '$30/dozen', specialtyPrice: '$36/dozen', sizes: [], specialtyFlavors: ['Key Lime Surprise'] },
@@ -111,5 +111,27 @@ describe('delivery by distance', () => {
   });
   test('does nothing until a distance table exists', () => {
     expect(deliveryQuote('30301', {}).status).toBe('off');
+  });
+});
+
+describe('coupons', () => {
+  test('percent and dollar discounts come off the items only and never go below zero', () => {
+    expect(couponDiscount({ type: 'percent', value: 10 }, 85)).toBe(8.5);
+    expect(couponDiscount({ type: 'amount', value: 20 }, 85)).toBe(20);
+    expect(couponDiscount({ type: 'amount', value: 200 }, 85)).toBe(85);
+    expect(couponDiscount({ type: 'percent', value: 150 }, 85)).toBe(85);
+    expect(couponDiscount({ type: 'percent', value: 10, minSubtotal: 100 }, 85)).toBe(0);
+    expect(couponDiscount(null, 85)).toBe(0);
+  });
+
+  test('buildSummary subtracts the discount from the estimated total, not from fees', () => {
+    const lines = [{ id: 'a', item: 'Cupcakes', quantity: '2', size: '', flavor: 'Vanilla', extras: {} }];
+    const s = buildSummary(lines, menu, { rushFee: 25, coupon: { code: 'SAVE', type: 'percent', value: 50 } });
+    expect(s.discount).toBe(30);
+    expect(s.total).toBe(60 - 30 + 25);
+    const short = buildSummary(lines, menu, { coupon: { code: 'BIG', type: 'amount', value: 5, minSubtotal: 100 } });
+    expect(short.discount).toBe(0);
+    expect(short.couponShort).toBe(true);
+    expect(short.total).toBe(60);
   });
 });

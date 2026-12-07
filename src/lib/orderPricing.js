@@ -80,10 +80,19 @@ export const unitPrice = (line, item) => {
   return unit ? { unit, startingAt: isStartingAt(item.price) } : { reason: 'quote' };
 };
 
+// A coupon is { code, type: 'percent' | 'amount', value, minSubtotal }. It comes off the
+// items only (not delivery, rush or table setup) and never takes the items below $0.
+export const couponDiscount = (coupon, itemsTotal) => {
+  if (!coupon || !(itemsTotal > 0) || !(coupon.value > 0)) return 0;
+  if (coupon.minSubtotal && itemsTotal < coupon.minSubtotal) return 0;
+  const raw = coupon.type === 'percent' ? (itemsTotal * Math.min(coupon.value, 100)) / 100 : coupon.value;
+  return Math.min(Math.round(raw * 100) / 100, itemsTotal);
+};
+
 // Builds the whole summary.
 //   lines   : the order lines from the form
 //   menu    : menu items (with prices) from Sanity
-//   options : { delivery, deliveryZone: {label, fee, startingAt}|null, tableSetup, tableSetupFee }
+//   options : { delivery, deliveryZone: {label, fee, startingAt}|null, tableSetup, tableSetupFee, coupon }
 export const buildSummary = (lines, menu, options = {}) => {
   const rows = [];
   let total = 0;
@@ -115,6 +124,7 @@ export const buildSummary = (lines, menu, options = {}) => {
     rows.push(row);
   });
 
+  const itemsTotal = total;
   const addOns = [];
   if (options.delivery && options.deliveryZone) {
     const z = options.deliveryZone;
@@ -131,7 +141,12 @@ export const buildSummary = (lines, menu, options = {}) => {
     total += options.tableSetupFee;
   }
 
-  return { rows, addOns, total, startingAt, unpriced, hasItems: rows.length > 0 };
+  const coupon = options.coupon || null;
+  const discount = couponDiscount(coupon, itemsTotal);
+  const couponShort = Boolean(coupon && coupon.minSubtotal && itemsTotal < coupon.minSubtotal);
+  total -= discount;
+
+  return { rows, addOns, total, startingAt, unpriced, hasItems: rows.length > 0, discount, couponShort, couponCode: coupon ? coupon.code : '' };
 };
 
 // Delivery by distance. `miles` is a table of ZIP code -> miles from the shop.

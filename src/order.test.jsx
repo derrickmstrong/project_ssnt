@@ -3,6 +3,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, waitFor, screen } from '@testing-library/react';
 import App from './App';
 import handler, { validate } from '../api/order.js';
+import couponHandler from '../api/coupon.js';
 import RAW from './testFixtures/sanityResponse.json';
 
 window.scrollTo = () => {};
@@ -381,4 +382,125 @@ describe('api/order same-origin', () => {
     await handler({ method: 'POST', headers: { origin: 'https://evil.example', host: 'my-app.vercel.app' }, body: {} }, other);
     expect(other.code).toBe(403);
   });
+});
+
+const COUPONS = [
+  { code: 'SWEET10', discountType: 'percent', value: 10, active: true },
+  { code: 'OLD', discountType: 'amount', value: 5, endDate: '2000-01-01' },
+];
+// Stands in for Sanity's query API: finds the code in the private coupons.list document.
+const sanityCouponFetch = (extra) =>
+  vi.fn((url, init) => {
+    const u = new URL(String(url));
+    if (u.hostname.endsWith('api.sanity.io') && u.pathname.includes('/query/')) {
+      expect(init.headers.Authorization).toBe('Bearer tok');
+      expect(u.searchParams.get('query')).toContain('coupons.list');
+      const code = JSON.parse(u.searchParams.get('$code')).toLowerCase();
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ result: COUPONS.find((c) => c.code.toLowerCase() === code) || null }) });
+    }
+    return extra ? extra(url, init) : Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+  });
+const res2 = () => {
+  const r = { headers: {}, setHeader: (k, v) => (r.headers[k] = v), status: (c) => ((r.code = c), r), json: (b) => ((r.body = b), r), end: () => r };
+  return r;
+};
+
+describe('api/coupon', () => {
+  beforeEach(() => { process.env.SANITY_WRITE_TOKEN = 'tok'; });
+
+  test('accepts a real code in any letter case, rejects unknown and expired ones', async () => {
+    global.fetch = sanityCouponFetch();
+    const ask = async (code) => {
+      const r = res2();
+      await couponHandler({ method: 'POST', headers: {}, body: { code } }, r);
+      return r.body;
+    };
+    expect(await ask(' sweet10 ')).toMatchObject({ ok: true, coupon: { code: 'SWEET10', type: 'percent', value: 10 } });
+    expect(await ask('NOPE')).toEqual({ ok: false, error: 'invalid' });
+    expect(await ask('')).toEqual({ ok: false, error: 'invalid' });
+    expect(await ask('OLD')).toEqual({ ok: false, error: 'expired' });
+  });
+
+  test('blocks other origins and reports a Sanity outage', async () => {
+    global.fetch = vi.fn(() => Promise.resolve({ ok: false }));
+    const bad = res2();
+    await couponHandler({ method: 'POST', headers: { origin: 'https://evil.example' }, body: { code: 'x' } }, bad);
+    expect(bad.code).toBe(403);
+    const down = res2();
+    await couponHandler({ method: 'POST', headers: {}, body: { code: 'SWEET10' } }, down);
+    expect(down.code).toBe(502);
+  });
+});
+
+describe('api/order coupon', () => {
+  const body = { firstName: 'Ada', lastName: 'L', phone: '2055551234', email: 'a@b.co', date: '2027-01-15', time: '10:00 AM', fulfillment: 'pickup', items: [{ item: 'Cupcakes' }] };
+  beforeEach(() => {
+    process.env.SANITY_WRITE_TOKEN = 'tok';
+    delete process.env.RESEND_API_KEY;
+  });
+
+  test('re-checks the code and saves the official spelling with the order', async () => {
+    const f = sanityCouponFetch();
+    global.fetch = f;
+    const r = res2();
+    await handler({ method: 'POST', headers: {}, body: { ...body, coupon: 'sweet10' } }, r);
+    expect(r.code).toBe(200);
+    const mutate = f.mock.calls.find(([u]) => String(u).includes('/mutate/'));
+    const doc = JSON.parse(mutate[1].body).mutations[0].create;
+    expect(doc.couponCode).toBe('SWEET10');
+    expect(doc).not.toHaveProperty('coupon');
+  });
+
+  test('a made-up code stops the order and nothing is saved', async () => {
+    const f = sanityCouponFetch();
+    global.fetch = f;
+    const r = res2();
+    await handler({ method: 'POST', headers: {}, body: { ...body, coupon: 'FAKE' } }, r);
+    expect(r.code).toBe(400);
+    expect(r.body.fields).toEqual(['coupon']);
+    expect(f.mock.calls.some(([u]) => String(u).includes('/mutate/'))).toBe(false);
+  });
+});
+
+describe('coupon on the order form', () => {
+  test('Apply checks the code with the server, takes it off the estimated total, and sends it with the order', async () => {
+    vi.stubEnv('VITE_ORDER_ENDPOINT', 'https://example.test/api/order');
+    const raw = { ...RAW, menu: [{ title: 'Cookies', category: 'treat', price: '$20/dozen', sizes: [], flavors: [], specialtyFlavors: [] }], orderPage: { heading: 'Order Now' } };
+    const fetchMock = vi.fn((url, init) => {
+      if (String(url) === 'https://example.test/api/coupon') {
+        const code = JSON.parse(init.body).code.toUpperCase();
+        return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(code === 'SWEET10' ? { ok: true, coupon: { code: 'SWEET10', type: 'percent', value: 10, minSubtotal: 0 } } : { ok: false, error: 'invalid' }) });
+      }
+      if (String(url).includes('/api/order')) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true, id: 'order.x' }) });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ result: raw }) });
+    });
+    global.fetch = fetchMock;
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    const summary = () => container.querySelector('[data-order-summary]');
+    expect(screen.queryByLabelText('Coupon code')).toBeNull(); // nothing to discount yet
+
+    fillRequired(container);
+    fireEvent.change(container.querySelectorAll('[data-order-line] select')[1], { target: { value: '2' } });
+    await waitFor(() => expect(summary().querySelector('[data-summary-total]').textContent).toBe('$40'));
+
+    fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'wrong' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(summary().querySelector('[data-coupon-message]').textContent).toBe('That coupon code is not valid.'));
+    expect(summary().querySelector('[data-summary-total]').textContent).toBe('$40');
+
+    fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'sweet10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(summary().querySelector('[data-summary-total]').textContent).toBe('$36'));
+    expect(summary().querySelector('[data-summary-discount]').textContent).toContain('-$4');
+
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await waitFor(() => expect(window.location.pathname).toBe('/thankyou'));
+    const sent = JSON.parse(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/order'))[1].body);
+    expect(sent.coupon).toBe('SWEET10');
+    expect(sent.estimateTotal).toContain('$36');
+    expect(sent.estimateLines.join('\n')).toContain('Coupon SWEET10: -$4');
+  }, 15000);
 });

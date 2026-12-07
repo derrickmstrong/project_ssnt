@@ -76,6 +76,11 @@ export const structure: StructureResolver = (S) =>
             .documentId('ig.connection')
             .title('Instagram Connection'),
         ),
+      // Private document (dotted ID): see coupon-list.ts
+      S.listItem()
+        .title('Coupons (private)')
+        .icon(TagIcon)
+        .child(S.document().schemaType('couponList').documentId('coupons.list').title('Coupons')),
       S.divider(),
       S.listItem()
         .title('Flavors (for the menu)')

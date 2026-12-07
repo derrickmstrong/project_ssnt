@@ -65,6 +65,11 @@ const OrderForm = ({ endpoint }) => {
   const [lines, setLines] = useState([blankLine()]);
   const [bad, setBad] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | sending | error | invalid
+  // Coupon: the code is checked against Sanity by the server (api/coupon.js).
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [couponMsg, setCouponMsg] = useState('');
+  const [couponBusy, setCouponBusy] = useState(false);
   const estimateRef = useRef({ lines: [], total: '' });
   const fulfillmentTouched = useRef(false);
 
@@ -104,6 +109,33 @@ const OrderForm = ({ endpoint }) => {
     return { classic: (m && m.flavors) || [], specialty: (m && m.specialtyFlavors) || [] };
   };
   const invalid = (k) => (bad.includes(k) ? true : undefined);
+
+  const couponEndpoint = endpoint ? endpoint.replace(/\/order\/?$/, '/coupon') : '';
+  const applyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code || couponBusy) return;
+    if (!couponEndpoint) return setCouponMsg(t.couponError);
+    setCouponBusy(true);
+    setCouponMsg('');
+    try {
+      const res = await fetch(couponEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && data.coupon) {
+        setCoupon(data.coupon);
+        setCouponInput('');
+      } else if (res.ok && data.error === 'expired') setCouponMsg(t.couponExpired);
+      else if (res.ok && data.error === 'invalid') setCouponMsg(t.couponInvalid);
+      else setCouponMsg(t.couponError);
+    } catch (err) {
+      setCouponMsg(t.couponError);
+    }
+    setCouponBusy(false);
+  };
+  const removeCoupon = () => { setCoupon(null); setCouponMsg(''); };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -145,6 +177,7 @@ const OrderForm = ({ endpoint }) => {
           ...(delivery ? {} : { street: '', street2: '', city: '', state: '', zip: '', deliveryArea: '' }),
           estimateLines: estimateRef.current.lines,
           estimateTotal: estimateRef.current.total,
+          coupon: coupon ? coupon.code : '',
           items: lines.map(({ id, extras, ...rest }) => ({
             ...rest,
             extras: Object.entries(extras).filter(([, v]) => v).map(([label, value]) => ({ label, value })),
@@ -169,6 +202,10 @@ const OrderForm = ({ endpoint }) => {
         return;
       }
       if (res.status === 400 && Array.isArray(data.fields)) {
+        if (data.fields.includes('coupon')) {
+          setCoupon(null);
+          setCouponMsg(data.reason === 'expired' ? t.couponExpired : t.couponInvalid);
+        }
         setBad(data.fields);
         setStatus('invalid');
         return;
@@ -237,6 +274,7 @@ const OrderForm = ({ endpoint }) => {
     deliveryZone,
     tableSetup: values.tableSetup,
     tableSetupFee,
+    coupon,
   });
   const sw = t.summaryStartingAt;
   const rowAmount = (r) => `${r.startingAt ? `${sw} ` : ''}${money(r.amount)}`;
@@ -251,6 +289,7 @@ const OrderForm = ({ endpoint }) => {
   const estimateLines = [
     ...summary.rows.map((r) => `${rowText(r)}: ${r.amount !== null ? rowAmount(r) : r.status === 'quote' ? t.summaryQuote : '-'}`),
     ...summary.addOns.map((a) => `${a.id === 'setup' ? t.tableSetup : a.id === 'rush' ? t.summaryRush : a.name}: ${a.startingAt ? `${sw} ` : ''}${money(a.amount)}`),
+    ...(summary.discount > 0 ? [`${t.summaryDiscount} ${summary.couponCode}: -${money(summary.discount)}`] : []),
   ];
   const text = (id, key, extra = {}) => (
     <Input
@@ -474,6 +513,42 @@ const OrderForm = ({ endpoint }) => {
                     <span className='shrink-0 font-semibold'>{a.startingAt ? `${sw} ` : ''}{money(a.amount)}</span>
                   </div>
                 ))}
+              </div>
+            ) : null}
+            {summary.hasItems ? (
+              <div data-coupon className='grid gap-2 border-t border-border pt-3'>
+                {coupon ? (
+                  <div className='flex items-baseline justify-between gap-3'>
+                    <span className='font-medium'>{t.summaryDiscount} {coupon.code} {t.couponApplied}</span>
+                    <Button type='button' variant='ghost' className='h-8 px-2 text-sm text-muted-foreground' onClick={removeCoupon}>{t.couponRemove}</Button>
+                  </div>
+                ) : (
+                  <>
+                    <Label htmlFor='of-coupon' className='text-sm font-semibold text-muted-foreground'>{t.couponLabel}</Label>
+                    <div className='flex gap-2'>
+                      <Input
+                        id='of-coupon'
+                        className={control}
+                        value={couponInput}
+                        onChange={(e) => { setCouponInput(e.target.value); setCouponMsg(''); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } }}
+                        autoComplete='off'
+                        autoCapitalize='characters'
+                      />
+                      <Button type='button' variant='outline' className='h-11 px-4' disabled={couponBusy || !couponInput.trim()} onClick={applyCoupon}>
+                        {couponBusy ? t.couponChecking : t.couponApply}
+                      </Button>
+                    </div>
+                  </>
+                )}
+                {couponMsg ? <p role='alert' data-coupon-message className='m-0 text-sm font-medium text-destructive'>{couponMsg}</p> : null}
+                {summary.couponShort ? <p data-coupon-minimum className='m-0 text-sm text-muted-foreground'>{t.couponMinimum} {money(coupon.minSubtotal)}.</p> : null}
+              </div>
+            ) : null}
+            {summary.discount > 0 ? (
+              <div data-summary-discount className='flex items-baseline justify-between gap-3'>
+                <span>{t.summaryDiscount} {summary.couponCode}</span>
+                <span className='shrink-0 font-semibold'>-{money(summary.discount)}</span>
               </div>
             ) : null}
             {summary.hasItems || summary.addOns.length ? (

@@ -10,6 +10,7 @@ import {thankYouPage} from './documents/thank-you-page'
 import {contactPage} from './documents/contact-page'
 import {orderPage} from './documents/order-page'
 import {instagramConnection} from './documents/instagram-connection'
+import {couponList} from './documents/coupon-list'
 import {special} from './documents/special'
 import {flavor} from './documents/flavor'
 import {menuItem} from './objects/menu-item'
@@ -30,6 +31,7 @@ export const singletonTypes = [
   'orderPage',
   'thankYouPage',
   'instagramConnection',
+  'couponList',
 ]
 
 export const schemaTypes = [
@@ -45,6 +47,7 @@ export const schemaTypes = [
   orderPage,
   thankYouPage,
   instagramConnection,
+  couponList,
   special,
   flavor,
   order,

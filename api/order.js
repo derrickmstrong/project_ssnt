@@ -12,7 +12,10 @@
 //   ALLOWED_ORIGINS     Optional, comma-separated. Default: the live site and localhost:3000
 //   RESEND_API_KEY      Optional. Turns email on.
 //   ORDER_FROM_EMAIL    Sender for emails, e.g. "Sam's Sweets <orders@samsweetsandtreats.com>"
+//   (Coupons are read from the private Sanity document coupons.list; see api/_coupon.js.)
 //   ORDER_TO_EMAIL      Optional. Owner's address. Default: the email in Sanity Site Settings.
+import { lookupCoupon } from './_coupon.js';
+
 const PROJECT = 'ivv3dymp';
 const DATASET = 'production';
 const API = `https://${PROJECT}.api.sanity.io/v2025-01-01/data`;
@@ -68,6 +71,7 @@ export const validate = (body) => {
     items,
     estimateLines: (Array.isArray(b.estimateLines) ? b.estimateLines : []).slice(0, 40).map((x) => clean(x, 200)).filter(Boolean),
     estimateTotal: clean(b.estimateTotal, 60),
+    coupon: clean(b.coupon, 40),
     allergies: clean(b.allergies, 1000),
     notes: clean(b.notes, 2000),
   };
@@ -103,6 +107,7 @@ const lines = (o) => [
     ...(l.design ? [`  Design ideas: ${l.design}`] : []),
   ]),
   '',
+  ...(o.couponCode ? [`Coupon code used: ${o.couponCode}`, ''] : []),
   ...(o.estimateLines.length ? ['Estimate (from the website summary):', ...o.estimateLines.map((x) => `  ${x}`), `  ${o.estimateTotal}`, ''] : []),
   `Allergies: ${o.allergies || 'None listed'}`,
   `Special instructions: ${o.notes || 'None'}`,
@@ -169,6 +174,19 @@ export default async function handler(req, res) {
   const token = process.env.SANITY_WRITE_TOKEN;
   if (!token) return res.status(500).json({ ok: false, error: 'not-configured' });
 
+  // A coupon code is checked again here against Sanity; the discount in the browser is
+  // only a preview. The saved order keeps the official code so the owner can see it.
+  const { coupon: couponCode, ...saved } = result.order;
+  if (couponCode) {
+    try {
+      const found = await lookupCoupon(couponCode, token);
+      if (found.error) return res.status(400).json({ ok: false, error: 'invalid', fields: ['coupon'], reason: found.error });
+      saved.couponCode = found.coupon.code;
+    } catch (e) {
+      return res.status(502).json({ ok: false, error: 'coupon' });
+    }
+  }
+
   const id = `order.${randomId()}`;
   try {
     const r = await fetch(`${API}/mutate/${DATASET}`, {
@@ -182,8 +200,8 @@ export default async function handler(req, res) {
               _type: 'order',
               status: 'new',
               submittedAt: new Date().toISOString(),
-              ...result.order,
-              items: result.order.items.map((l, i) => ({
+              ...saved,
+              items: saved.items.map((l, i) => ({
                 _key: `l${i}`,
                 _type: 'orderLine',
                 ...l,
@@ -199,7 +217,7 @@ export default async function handler(req, res) {
     return res.status(502).json({ ok: false, error: 'save' });
   }
 
-  const mail = await notify(result.order, id).catch(() => ({ sent: false }));
+  const mail = await notify(saved, id).catch(() => ({ sent: false }));
   return res.status(200).json({ ok: true, id, emailed: mail.sent });
 }
 
