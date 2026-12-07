@@ -315,3 +315,36 @@ body {
     visibility: visible;
   }
 }
+
+/* Gallery (temporary, replaced in the Phase 2 redesign) */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.gallery-tile {
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(42, 26, 16, 0.92);
+}
+.gallery-lightbox img {
+  max-width: 95vw;
+  max-height: 95vh;
+  object-fit: contain;
+}

@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet';
 
 import Hero from '../Hero';
 import Featured from '../Featured';
@@ -13,10 +12,7 @@ const Home = () => {
   }, []);
   return (
     <div className='mb-5'>
-      <Helmet>
-        <meta charSet='utf-8' />
-        <title>Sam's Sweet and Treats</title>
-      </Helmet>
+      <title>Sam's Sweet and Treats</title>
       <Hero />
       <div className='container marketing'>
         <Featured />

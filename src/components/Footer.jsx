@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 
-import BackToTop from 'react-back-to-top-button';
+import BackToTop from './BackToTop';
 import { useContent } from '../data/ContentContext';
 
 const Footer = () => {
@@ -9,12 +9,7 @@ const Footer = () => {
     <Fragment>
       <footer className='container'>
         <p className='float-right'>
-          <BackToTop
-            showOnScrollUp
-            showAt={100}
-            speed={1500}
-            easing='easeInOutQuint'
-            style={{ fontSize: '1.5em', marginRight: '40px' }}>
+          <BackToTop showAt={100}>
             <button className='btn btn-blueberry'>Back to top</button>
           </BackToTop>
         </p>

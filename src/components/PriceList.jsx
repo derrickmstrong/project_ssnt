@@ -56,7 +56,7 @@ const PriceList = () => {
                         <small className='text-muted'>Schedule Now</small>
                       </a>
                     ) : (
-                      <Link to={`order`} style={{ textDecoration: 'none' }}>
+                      <Link to='/order' style={{ textDecoration: 'none' }}>
                         <small className='text-muted'>Order Now</small>
                       </Link>
                     )}

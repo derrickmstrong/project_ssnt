@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet';
 
 import Paragraphs from '../Paragraphs';
 import { useContent } from '../../data/ContentContext';
@@ -12,10 +11,7 @@ const ThankYou = () => {
   }, []);
   return (
     <div className='container my-2'>
-      <Helmet>
-        <meta charSet='utf-8' />
-        <title>Thank You for Ordering - Sam's Sweet and Treats</title>
-      </Helmet>
+      <title>Thank You for Ordering - Sam's Sweet and Treats</title>
       <div className='drip'>
         <img
           src={`${process.env.PUBLIC_URL}/assets/drip.svg`}

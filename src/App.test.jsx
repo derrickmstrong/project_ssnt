@@ -1,14 +1,12 @@
 import React from 'react';
-import { render, wait, cleanup } from '@testing-library/react';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, waitFor, cleanup } from '@testing-library/react';
 import App from './App';
 
 // A snapshot of the real Sanity response, so tests don't need the network.
-const RAW = require('./testFixtures/sanityResponse.json');
+import RAW from './testFixtures/sanityResponse.json';
 
 window.scrollTo = () => {};
-// jsdom has no layout; the gallery lays out rows from its container width.
-Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 1000 });
-
 const mountAt = (route) => {
   window.location.hash = route;
   return render(<App />);
@@ -21,7 +19,7 @@ afterEach(() => {
 
 describe('with Sanity content', () => {
   beforeEach(() => {
-    global.fetch = jest.fn(() =>
+    global.fetch = vi.fn(() =>
       Promise.resolve({ ok: true, json: () => Promise.resolve({ result: RAW }) })
     );
   });
@@ -52,13 +50,13 @@ describe('with Sanity content', () => {
     expect(r.container.querySelectorAll('.thank-you p').length).toBeGreaterThan(3);
     cleanup();
     r = mountAt('#/order');
-    await wait(() => expect(r.container.querySelector('iframe')).not.toBeNull());
+    await waitFor(() => expect(r.container.querySelector('iframe')).not.toBeNull());
     expect(r.container.querySelector('iframe').src).toContain('jotform.com/201154754968160');
     cleanup();
     r = mountAt('#/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
-    await wait(() => expect(r.container.querySelectorAll('.ReactGridGallery_tile').length).toBe(70));
-    const first = r.container.querySelector('.ReactGridGallery_tile img');
+    await waitFor(() => expect(r.container.querySelectorAll('.gallery-tile').length).toBe(70));
+    const first = r.container.querySelector('.gallery-tile img');
     expect(first.src).toContain('cdn.sanity.io/images/ivv3dymp');
   });
 
@@ -75,7 +73,7 @@ describe('with Sanity content', () => {
 
 describe('when Sanity is unreachable', () => {
   test('falls back to bundled content', async () => {
-    global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+    global.fetch = vi.fn(() => Promise.reject(new Error('offline')));
     const { findByText, container } = mountAt('#/full-menu');
     await findByText('Key Lime Supreme', { selector: '.full-menu-title' });
     expect(container.textContent).toContain('Classic Cake Flavors:');

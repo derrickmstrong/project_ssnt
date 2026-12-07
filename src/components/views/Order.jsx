@@ -1,7 +1,5 @@
-import React, { Component, useEffect } from 'react';
-import { Helmet } from 'react-helmet';
+import React, { useEffect } from 'react';
 
-import JotformEmbed from 'react-jotform-embed';
 import { useContent } from '../../data/ContentContext';
 
 const Order = () => {
@@ -12,10 +10,7 @@ const Order = () => {
   }, []);
   return (
     <div className='container my-2'>
-      <Helmet>
-        <meta charSet='utf-8' />
-        <title>Order Now - Sam's Sweet and Treats</title>
-      </Helmet>
+      <title>Order Now - Sam's Sweet and Treats</title>
       <div className='drip'>
         <img
           src={`${process.env.PUBLIC_URL}/assets/drip.svg`}
@@ -24,9 +19,10 @@ const Order = () => {
       </div>
       <div className='order-body'>
         <h1>Order Now</h1>
-        <JotformEmbed
+        <iframe
+          title='Order form'
           src={settings.orderFormUrl}
-          scrolling='true'
+          style={{ width: '100%', minHeight: '1100px', border: 0 }}
         />
       </div>
     </div>

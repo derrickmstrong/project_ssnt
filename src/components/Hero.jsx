@@ -37,7 +37,7 @@ const Hero = () => {
                   <p>
                     <Link
                       className='btn btn-lg btn-blueberry'
-                      to={slide.buttonLink}
+                      to={`/${(slide.buttonLink || '').replace(/^\//, '')}`}
                       role='button'>
                       {slide.buttonText}
                     </Link>

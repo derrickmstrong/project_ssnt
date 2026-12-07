@@ -15,7 +15,7 @@ const BestSellers = () => {
           .filter((item) => item.isBestSeller)
           .map((item, index) => (
             <div key={index} className='col-lg-2 text-center'>
-              <Link to='order'>
+              <Link to='/order'>
                 {item.imageUrl ? (
                   <img src={item.imageUrl} alt='' width='100' />
                 ) : null}

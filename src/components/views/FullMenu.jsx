@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet';
 
 import { useContent } from '../../data/ContentContext';
 
@@ -11,10 +10,7 @@ const FullMenu = () => {
   }, []);
   return (
     <div className='container mt-2'>
-      <Helmet>
-        <meta charSet='utf-8' />
-        <title>Full Menu - Sam's Sweet and Treats</title>
-      </Helmet>
+      <title>Full Menu - Sam's Sweet and Treats</title>
       <div className='drip'>
         <img
           src={`${process.env.PUBLIC_URL}/assets/drip.svg`}

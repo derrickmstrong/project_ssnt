@@ -22,7 +22,7 @@ const Featured = () => {
               ) : null}
               <h2>{item.title.toUpperCase()}</h2>
               <p>
-                <Link className='btn btn-brownie' to={`order`} role='button'>
+                <Link className='btn btn-brownie' to='/order' role='button'>
                   Order Now
                 </Link>
               </p>

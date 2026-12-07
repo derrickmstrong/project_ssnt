@@ -12,7 +12,7 @@ const Nav = () => {
   return (
     <Fragment>
       <nav className='navbar navbar-expand-md navbar-dark fixed-top bg-dark'>
-        <Link class='navbar-brand' to={'/'}>
+        <Link className='navbar-brand' to={'/'}>
           <img
             src={`${process.env.PUBLIC_URL}/assets/logo.png`}
             width='35px'
@@ -35,13 +35,13 @@ const Nav = () => {
         <div className='collapse navbar-collapse' id='navbarCollapse'>
           <ul className='navbar-nav mr-auto'>
             <li className='nav-item'>
-              <Link className='nav-link' to={`meet-sam`}>
+              <Link className='nav-link' to='/meet-sam'>
                 Meet Sam
               </Link>
             </li>
-            <li class='nav-item dropdown'>
+            <li className='nav-item dropdown'>
               <Link
-                class='nav-link dropdown-toggle'
+                className='nav-link dropdown-toggle'
                 data-toggle='dropdown'
                 to='/menu'
                 role='button'
@@ -49,11 +49,11 @@ const Nav = () => {
                 aria-expanded='false'>
                 Full Menu
               </Link>
-              <div class='dropdown-menu'>
-                <Link class='dropdown-item' to={`full-menu`}>
+              <div className='dropdown-menu'>
+                <Link className='dropdown-item' to='/full-menu'>
                   Desserts
                 </Link>
-                <div class='dropdown-divider'></div>
+                <div className='dropdown-divider'></div>
                 <span
                   className='price-list dropdown-item'
                   to='/'
@@ -72,12 +72,12 @@ const Nav = () => {
               </div>
             </li>
             <li className='nav-item'>
-              <Link className='nav-link' to={`order`}>
+              <Link className='nav-link' to='/order'>
                 Order Now
               </Link>
             </li>
             <li className='nav-item'>
-              <Link className='nav-link' to={`gallery`}>
+              <Link className='nav-link' to='/gallery'>
                 Gallery
               </Link>
             </li>
@@ -143,26 +143,26 @@ const Nav = () => {
       </nav>
       {/* Contact Modal  */}
       <div
-        class='modal fade'
+        className='modal fade'
         id='contactModal'
         tabindex='-1'
         aria-labelledby='contactModalLabel'
         aria-hidden='true'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title' id='contactModalLabel'>
+        <div className='modal-dialog'>
+          <div className='modal-content'>
+            <div className='modal-header'>
+              <h5 className='modal-title' id='contactModalLabel'>
                 Contact
               </h5>
               <button
                 type='button'
-                class='close'
+                className='close'
                 data-dismiss='modal'
                 aria-label='Close'>
                 <span aria-hidden='true'>&times;</span>
               </button>
             </div>
-            <div class='modal-body'>
+            <div className='modal-body'>
               Email:{' '}
               <a
                 href={`mailto:${settings.email}`}
@@ -201,26 +201,26 @@ const Nav = () => {
 
       {/* Monthly Specials Modal  */}
       <div
-        class='modal fade'
+        className='modal fade'
         id='specialsModal'
         tabindex='-1'
         aria-labelledby='specialsModalLabel'
         aria-hidden='true'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title' id='specialsModalLabel'>
+        <div className='modal-dialog'>
+          <div className='modal-content'>
+            <div className='modal-header'>
+              <h5 className='modal-title' id='specialsModalLabel'>
                 This Month's Specials
               </h5>
               <button
                 type='button'
-                class='close'
+                className='close'
                 data-dismiss='modal'
                 aria-label='Close'>
                 <span aria-hidden='true'>&times;</span>
               </button>
             </div>
-            <div class='modal-body'>
+            <div className='modal-body'>
               <Specials />
             </div>
           </div>
@@ -229,26 +229,26 @@ const Nav = () => {
 
       {/* Specialty Modal  */}
       <div
-        class='modal fade'
+        className='modal fade'
         id='specialtyModal'
         tabindex='-1'
         aria-labelledby='specialtyModalLabel'
         aria-hidden='true'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title' id='specialtyModalLabel'>
+        <div className='modal-dialog'>
+          <div className='modal-content'>
+            <div className='modal-header'>
+              <h5 className='modal-title' id='specialtyModalLabel'>
                 Specialty Cupcake/Cakes
               </h5>
               <button
                 type='button'
-                class='close'
+                className='close'
                 data-dismiss='modal'
                 aria-label='Close'>
                 <span aria-hidden='true'>&times;</span>
               </button>
             </div>
-            <div class='modal-body'>
+            <div className='modal-body'>
               <Specials />
             </div>
           </div>
@@ -257,26 +257,26 @@ const Nav = () => {
 
       {/* Price List Modal  */}
       <div
-        class='modal fade'
+        className='modal fade'
         id='pricelistModal'
         tabindex='-1'
         aria-labelledby='pricelistModalLabel'
         aria-hidden='true'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title' id='pricelistModalLabel'>
+        <div className='modal-dialog'>
+          <div className='modal-content'>
+            <div className='modal-header'>
+              <h5 className='modal-title' id='pricelistModalLabel'>
                 Price List
               </h5>
               <button
                 type='button'
-                class='close'
+                className='close'
                 data-dismiss='modal'
                 aria-label='Close'>
                 <span aria-hidden='true'>&times;</span>
               </button>
             </div>
-            <div class='modal-body'>
+            <div className='modal-body'>
               <PriceList />
               <Paragraphs text={settings.priceListNote} />
             </div>
