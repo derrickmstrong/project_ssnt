@@ -19,6 +19,7 @@ const target = (link) => `/${(link || '').replace(/^\//, '')}`;
 const Hero = () => {
   const {
     home: { heroSlides },
+    settings,
   } = useContent();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -62,7 +63,7 @@ const Hero = () => {
         </h1>
         <div className='mt-7 flex flex-wrap items-center gap-3'>
           <Button asChild className='h-12 px-7 text-base'>
-            <Link to='/order'>Order Now</Link>
+            <Link to='/order'>{settings.orderButtonLabel}</Link>
           </Button>
           {slide.buttonText ? (
             <Button

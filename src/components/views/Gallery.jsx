@@ -33,7 +33,7 @@ const NEXT_PAGE = 24;
 const tileBase = 'group relative block overflow-hidden rounded-3xl';
 
 const Gallery = () => {
-  const { gallery, settings } = useContent();
+  const { gallery, galleryText, settings } = useContent();
   const [shown, setShown] = useState(FIRST_PAGE);
   const [open, setOpen] = useState(null);
   const touchX = useRef(null);
@@ -80,11 +80,13 @@ const Gallery = () => {
 
   return (
     <Page>
-      <title>Gallery - Sam's Sweets & Treats</title>
-      <PageHeader title='Gallery'>
-        <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>
-          Cakes, cookies and treats made for celebrations big and small.
-        </p>
+      <title>{`${galleryText.heading} - ${settings.businessName}`}</title>
+      <PageHeader title={galleryText.heading}>
+        {galleryText.intro ? (
+          <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>
+            {galleryText.intro}
+          </p>
+        ) : null}
       </PageHeader>
 
       <div className='mx-auto max-w-6xl px-4 pt-6'>
@@ -102,10 +104,10 @@ const Gallery = () => {
                     'flex flex-col justify-between bg-primary p-5 text-primary-foreground no-underline md:p-6'
                   )}>
                   <span className='font-heading text-2xl font-semibold leading-tight md:text-3xl'>
-                    See something you love?
+                    {galleryText.orderTileHeading}
                   </span>
                   <span className='inline-flex items-center gap-1.5 text-base font-semibold'>
-                    Start an order
+                    {galleryText.orderTileButton}
                     <ArrowUpRight
                       className='size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
                       aria-hidden
@@ -132,7 +134,7 @@ const Gallery = () => {
                     height='40'
                   />
                   <span className='flex items-center gap-1 font-semibold'>
-                    More on Instagram
+                    {galleryText.instagramTileText}
                     <ArrowUpRight className='size-4 shrink-0' aria-hidden />
                   </span>
                 </a>

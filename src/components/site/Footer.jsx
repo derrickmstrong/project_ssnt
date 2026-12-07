@@ -4,7 +4,7 @@ import { ArrowUp, Mail, Phone } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useContent } from '../../data/ContentContext';
-import { NAV_LINKS } from './Header';
+import { useNavLinks } from './Header';
 import { SocialLinks, telHref } from './social';
 
 const footLink =
@@ -12,6 +12,7 @@ const footLink =
 
 const Footer = () => {
   const { settings } = useContent();
+  const navLinks = useNavLinks();
   return (
     <footer className='border-t border-border bg-muted/60'>
       <div className='mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3'>
@@ -28,16 +29,17 @@ const Footer = () => {
             </span>
           </div>
           <p className='mb-4 mt-3 max-w-xs text-sm text-muted-foreground'>
-            A taste of happiness. Cakes, cupcakes, cookies and more, baked fresh
-            for your celebration.
+            {settings.footerTagline}
           </p>
           <SocialLinks />
         </div>
 
         <nav aria-label='Footer'>
-          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>Explore</h2>
+          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>
+            {settings.footerExploreHeading}
+          </h2>
           <ul className='m-0 flex list-none flex-col gap-2 p-0'>
-            {NAV_LINKS.map((l) => (
+            {navLinks.map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className={footLink}>
                   {l.label}
@@ -46,14 +48,16 @@ const Footer = () => {
             ))}
             <li>
               <Link to='/order' className={footLink}>
-                Order Now
+                {settings.orderButtonLabel}
               </Link>
             </li>
           </ul>
         </nav>
 
         <div>
-          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>Contact</h2>
+          <h2 className='mb-3 mt-0 font-heading text-base font-semibold'>
+            {settings.footerContactHeading}
+          </h2>
           <ul className='m-0 flex list-none flex-col gap-2 p-0'>
             {settings.phone ? (
               <li className='flex items-center gap-2'>

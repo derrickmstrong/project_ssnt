@@ -8,6 +8,8 @@ import {HeartIcon} from '@sanity/icons/Heart'
 import {StarIcon} from '@sanity/icons/Star'
 import {TagIcon} from '@sanity/icons/Tag'
 import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
+import {EnvelopeIcon} from '@sanity/icons/Envelope'
+import {BasketIcon} from '@sanity/icons/Basket'
 import {HowItWorks} from './components/HowItWorks'
 
 const singleton = (S: Parameters<StructureResolver>[0], type: string, title: string, icon: any) =>
@@ -28,14 +30,16 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       singleton(S, 'homePage', 'Home Page', HomeIcon),
       singleton(S, 'meetSam', 'Meet Sam', UserIcon),
-      singleton(S, 'menu', 'Full Menu & Price List', ThListIcon),
+      singleton(S, 'menu', 'Menu', ThListIcon),
       singleton(S, 'galleryPage', 'Gallery', ImagesIcon),
       S.listItem()
         .title('Monthly Specials')
         .icon(StarIcon)
         .child(S.documentTypeList('special').title('Monthly Specials')),
+      singleton(S, 'contactPage', 'Contact Page', EnvelopeIcon),
+      singleton(S, 'orderPage', 'Order Page', BasketIcon),
       singleton(S, 'thankYouPage', 'Thank You Page', HeartIcon),
-      singleton(S, 'siteSettings', 'Contact & Site Settings', CogIcon),
+      singleton(S, 'siteSettings', 'Site Settings & Wording', CogIcon),
       S.divider(),
       S.listItem()
         .title('Flavors (for the menu)')

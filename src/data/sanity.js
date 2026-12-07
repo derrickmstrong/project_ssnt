@@ -7,8 +7,23 @@ const API_VERSION = '2025-01-01';
 export const QUERY = `{
   "settings": *[_id == "siteSettings"][0]{
     businessName, email, phone, facebookUrl, instagramUrl,
-    orderFormUrl, priceListNote, copyrightStartYear
+    orderFormUrl, priceListNote, copyrightStartYear,
+    orderButtonLabel, navMenuLabel, navGalleryLabel, navMeetLabel, navContactLabel,
+    specialsBarText, specialsDialogTitle, quoteLinkText, scheduleLinkText,
+    footerTagline, footerExploreHeading, footerContactHeading
   },
+  "menuText": *[_id == "menu"][0]{
+    pageHeading, sweetHeading, treatHeading, specialtyHeading,
+    flavorsHeading, flavorsNote, sizesHeading
+  },
+  "galleryText": *[_id == "galleryPage"][0]{
+    heading, intro, orderTileHeading, orderTileButton, instagramTileText
+  },
+  "contact": *[_id == "contactPage"][0]{
+    heading, intro, phoneLabel, emailLabel, socialLabel, socialHeading,
+    orderCardHeading, orderCardBody, orderCardButton, menuLinkLead, menuLinkText
+  },
+  "orderPage": *[_id == "orderPage"][0]{heading, intro},
   "menu": *[_id == "menu"][0].items[]{
     title, category, snippet, description, price, priceAction,
     classicPrice, specialtyPrice, "sizes": sizes[]{label, price},
@@ -29,12 +44,15 @@ export const QUERY = `{
       heading, message, linkText, linkTarget,
       "imageUrl": image.asset->url, imageAlt
     },
-    "testimonials": testimonials[]{headline, quote, author}
+    "testimonials": testimonials[]{headline, quote, author},
+    testimonialsHeading
   },
   "meetSam": *[_id == "meetSam"][0]{
-    heading, bio, "photoUrl": photo.asset->url
+    heading, bio, "photoUrl": photo.asset->url,
+    "photoHotspot": photo.hotspot{x, y},
+    photoFadePercent, photoWidthPercent, primaryButtonText, secondaryButtonText
   },
-  "thankYou": *[_id == "thankYouPage"][0]{heading, body},
+  "thankYou": *[_id == "thankYouPage"][0]{heading, body, homeButtonText, galleryButtonText},
   "specials": *[_type == "special" && startDate <= $today && endDate >= $today]
     | order(startDate asc){title, body, startDate, endDate}
 }`;
@@ -49,14 +67,20 @@ export const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
+// Drops empty values so the bundled defaults show through. (0 is a real value.)
+const compact = (obj) =>
+  Object.fromEntries(
+    Object.entries(obj || {}).filter(([, v]) => v !== null && v !== undefined && v !== '')
+  );
+
 // Turns the raw Sanity response into the shape the components use.
 const shape = (raw) => {
   const out = {};
-  if (raw.settings) {
-    out.settings = Object.fromEntries(
-      Object.entries(raw.settings).filter(([, v]) => v !== null && v !== '')
-    );
-  }
+  if (raw.settings) out.settings = compact(raw.settings);
+  if (raw.menuText) out.menuText = compact(raw.menuText);
+  if (raw.galleryText) out.galleryText = compact(raw.galleryText);
+  if (raw.contact) out.contact = compact(raw.contact);
+  if (raw.orderPage) out.orderPage = compact(raw.orderPage);
   if (raw.menu && raw.menu.length) {
     out.menu = raw.menu.map((m) => ({
       ...m,
@@ -96,12 +120,21 @@ const shape = (raw) => {
     if (raw.home.testimonials && raw.home.testimonials.length) {
       home.testimonials = raw.home.testimonials;
     }
+    if (raw.home.testimonialsHeading) home.testimonialsHeading = raw.home.testimonialsHeading;
     out.home = home;
   }
   if (raw.meetSam) {
-    out.meetSam = { ...raw.meetSam, photoUrl: sized(raw.meetSam.photoUrl, 1000) };
+    const { photoHotspot, ...rest } = raw.meetSam;
+    out.meetSam = compact({
+      ...rest,
+      photoUrl: sized(raw.meetSam.photoUrl, 1400),
+      // Sanity's hotspot is the point to keep in view, as 0-1 fractions.
+      photoFocus: photoHotspot
+        ? `${Math.round(photoHotspot.x * 100)}% ${Math.round(photoHotspot.y * 100)}%`
+        : undefined,
+    });
   }
-  if (raw.thankYou) out.thankYou = raw.thankYou;
+  if (raw.thankYou) out.thankYou = compact(raw.thankYou);
   // Specials have no bundled fallback: an empty list is a valid answer.
   out.specials = raw.specials || [];
   return out;

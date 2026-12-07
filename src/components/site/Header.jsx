@@ -7,12 +7,16 @@ import { useContent, activeSpecials } from '../../data/ContentContext';
 import MobileMenu from './MobileMenu';
 import SpecialsDialog from './SpecialsDialog';
 
-export const NAV_LINKS = [
-  { label: 'Menu', to: '/full-menu' },
-  { label: 'Gallery', to: '/gallery' },
-  { label: 'Meet Sam', to: '/meet-sam' },
-  { label: 'Contact', to: '/contact' },
-];
+// Page links, with wording from Sanity (Site Settings > Site-wide wording).
+export const useNavLinks = () => {
+  const { settings } = useContent();
+  return [
+    { label: settings.navMenuLabel, to: '/full-menu' },
+    { label: settings.navGalleryLabel, to: '/gallery' },
+    { label: settings.navMeetLabel, to: '/meet-sam' },
+    { label: settings.navContactLabel, to: '/contact' },
+  ];
+};
 
 const linkClass =
   'rounded-md px-3 py-2 text-sm font-medium text-foreground/75 no-underline transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground';
@@ -20,6 +24,7 @@ const linkClass =
 const Header = () => {
   const { settings, specials } = useContent();
   const [specialsOpen, setSpecialsOpen] = useState(false);
+  const navLinks = useNavLinks();
   const hasSpecials = activeSpecials(specials).length > 0;
 
   return (
@@ -30,7 +35,7 @@ const Header = () => {
           onClick={() => setSpecialsOpen(true)}
           className='flex w-full items-center justify-center gap-2 bg-secondary px-4 py-2 text-center text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80'>
           <Sparkles className='size-4 shrink-0' aria-hidden />
-          This month's specials are here. See what's new
+          {settings.specialsBarText}
         </button>
       ) : null}
 
@@ -53,7 +58,7 @@ const Header = () => {
           </Link>
 
           <ul className='m-0 ml-auto hidden list-none items-center gap-1 p-0 md:flex'>
-            {NAV_LINKS.map((l) => (
+            {navLinks.map((l) => (
               <li key={l.to}>
                 <NavLink to={l.to} className={linkClass}>
                   {l.label}
@@ -63,10 +68,10 @@ const Header = () => {
           </ul>
 
           <Button asChild className='ml-3 hidden h-10 px-5 text-sm md:inline-flex'>
-            <Link to='/order'>Order Now</Link>
+            <Link to='/order'>{settings.orderButtonLabel}</Link>
           </Button>
 
-          <MobileMenu links={NAV_LINKS} />
+          <MobileMenu links={navLinks} />
         </nav>
       </div>
 

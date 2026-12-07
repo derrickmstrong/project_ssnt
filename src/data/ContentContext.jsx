@@ -12,6 +12,10 @@ const POLL_MS = 60000;
 const merge = (live) => ({
   settings: { ...fallback.settings, ...(live.settings || {}) },
   menu: live.menu || fallback.menu,
+  menuText: { ...fallback.menuText, ...(live.menuText || {}) },
+  galleryText: { ...fallback.galleryText, ...(live.galleryText || {}) },
+  contact: { ...fallback.contact, ...(live.contact || {}) },
+  orderPage: { ...fallback.orderPage, ...(live.orderPage || {}) },
   gallery: live.gallery || fallback.gallery,
   home: { ...fallback.home, ...(live.home || {}) },
   meetSam: { ...fallback.meetSam, ...(live.meetSam || {}) },

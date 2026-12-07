@@ -57,7 +57,7 @@ const MobileMenu = ({ links }) => {
         <div className='flex flex-col gap-3 border-t border-border p-4'>
           <Button asChild className='h-12 text-base'>
             <Link to='/order' onClick={() => setOpen(false)}>
-              Order Now
+              {settings.orderButtonLabel}
             </Link>
           </Button>
           {settings.phone ? (

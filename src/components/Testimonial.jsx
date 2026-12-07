@@ -5,13 +5,13 @@ import { useContent } from '../data/ContentContext';
 // What customers say. Static cards: nothing to click or wait for.
 const Testimonial = () => {
   const {
-    home: { testimonials },
+    home: { testimonials, testimonialsHeading },
   } = useContent();
   if (!testimonials.length) return null;
   return (
     <section className='mx-auto max-w-6xl px-4 py-10 md:py-14'>
       <h2 className='mb-6 mt-0 text-center font-heading text-3xl font-semibold md:text-4xl'>
-        Kind words
+        {testimonialsHeading}
       </h2>
       <div className='grid gap-5 md:grid-cols-3'>
         {testimonials.map((t) => (

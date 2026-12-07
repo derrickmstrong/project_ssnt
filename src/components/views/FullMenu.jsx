@@ -10,9 +10,9 @@ import ItemAction from '../site/ItemAction';
 import { useContent } from '../../data/ContentContext';
 
 const SECTIONS = [
-  { id: 'sweet', label: 'Sweets', category: 'sweet' },
-  { id: 'treat', label: 'Treats', category: 'treat' },
-  { id: 'specialty', label: 'Specialty', category: 'specialty' },
+  { id: 'sweet', labelKey: 'sweetHeading', category: 'sweet' },
+  { id: 'treat', labelKey: 'treatHeading', category: 'treat' },
+  { id: 'specialty', labelKey: 'specialtyHeading', category: 'specialty' },
 ];
 
 const flavorKey = (item) =>
@@ -87,11 +87,12 @@ const Pills = ({ label, items, tone }) => (
   </div>
 );
 
-const FlavorsPanel = ({ shared }) => (
+const FlavorsPanel = ({ shared, text }) => (
   <div className='mb-6 rounded-3xl border border-border bg-card p-6 md:p-7'>
-    <h3 className='m-0 font-heading text-2xl font-semibold'>Flavors</h3>
+    <h3 className='m-0 font-heading text-2xl font-semibold'>{text.flavorsHeading}</h3>
     <p className='mb-5 mt-1 text-sm text-muted-foreground'>
-      Choose any for our {shared.titles.join(' and ').toLowerCase()}.
+      {text.flavorsNote ||
+        `Choose any for our ${shared.titles.join(' and ').toLowerCase()}.`}
     </p>
     <div className='grid gap-6 md:grid-cols-2'>
       <Pills label='Classic' items={shared.flavors} />
@@ -109,14 +110,14 @@ const parseSizePrice = (text) => {
 };
 
 // Per-size pricing (cakes), shown right inside the item it belongs to.
-const Sizes = ({ sizes }) => {
+const Sizes = ({ sizes, heading }) => {
   if (!sizes.length) return null;
   const rows = sizes.map((s) => ({ ...s, parsed: parseSizePrice(s.price) }));
   const tidy = rows.every((r) => r.parsed);
   return (
     <div className='mt-4 rounded-2xl bg-muted/70 p-4'>
       <h4 className='m-0 mb-2 font-sans text-sm font-semibold'>
-        Sizes &amp; pricing
+        {heading}
         {tidy ? (
           <span className='ml-2 font-normal text-muted-foreground'>starting at</span>
         ) : null}
@@ -173,7 +174,7 @@ const Price = ({ item }) => {
   return <div className={chip}>{tidyPrice(item.price)}</div>;
 };
 
-const MenuCard = ({ item, email, hoistKey }) => {
+const MenuCard = ({ item, email, hoistKey, sizesHeading }) => {
   const ownFlavors = !(hoistKey && item.flavors.length && flavorKey(item) === hoistKey);
   return (
     <article className='mb-5 break-inside-avoid overflow-hidden rounded-3xl border border-border bg-card'>
@@ -206,7 +207,7 @@ const MenuCard = ({ item, email, hoistKey }) => {
             ) : null}
           </div>
         ) : null}
-        <Sizes sizes={item.sizes} />
+        <Sizes sizes={item.sizes} heading={sizesHeading} />
         <div className='mt-5'>
           <ItemAction item={item} email={email} />
         </div>
@@ -225,7 +226,7 @@ const SpecialtyTile = ({ item }) => (
 );
 
 const FullMenu = () => {
-  const { menu, settings } = useContent();
+  const { menu, menuText, settings } = useContent();
   useScrollTop();
 
   const byCategory = useMemo(
@@ -245,8 +246,8 @@ const FullMenu = () => {
 
   return (
     <Page>
-      <title>Menu - Sam's Sweets & Treats</title>
-      <PageHeader title='Menu' />
+      <title>{`${menuText.pageHeading} - ${settings.businessName}`}</title>
+      <PageHeader title={menuText.pageHeading} />
 
       {/* Sticky jump bar: a small pill, so the drip stays visible around it. */}
       <div className='pointer-events-none sticky top-[4.5rem] z-30 mx-auto max-w-6xl px-4'>
@@ -265,7 +266,7 @@ const FullMenu = () => {
                   ? 'bg-primary text-primary-foreground'
                   : 'text-foreground/80 hover:bg-muted hover:text-foreground'
               )}>
-              {s.label}
+              {menuText[s.labelKey]}
             </button>
           ))}
         </nav>
@@ -285,10 +286,12 @@ const FullMenu = () => {
           const items = byCategory[s.id];
           return (
             <section key={s.id} id={s.id} className='scroll-mt-32'>
-              <h2 className='m-0 font-heading text-4xl font-semibold'>{s.label}</h2>
+              <h2 className='m-0 font-heading text-4xl font-semibold'>
+                {menuText[s.labelKey]}
+              </h2>
               <span className='mb-6 mt-3 block h-1 w-14 rounded-full bg-primary' />
 
-              {s.id === 'sweet' && shared ? <FlavorsPanel shared={shared} /> : null}
+              {s.id === 'sweet' && shared ? <FlavorsPanel shared={shared} text={menuText} /> : null}
 
               {s.id === 'specialty' ? (
                 <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
@@ -304,6 +307,7 @@ const FullMenu = () => {
                       item={item}
                       email={settings.email}
                       hoistKey={s.id === 'sweet' && shared ? shared.key : null}
+                      sizesHeading={menuText.sizesHeading}
                     />
                   ))}
                 </div>

@@ -6,12 +6,18 @@ import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 
 const Order = () => {
-  const { settings } = useContent();
+  const { settings, orderPage } = useContent();
   useScrollTop();
   return (
     <Page>
-      <title>Order Now - Sam's Sweets & Treats</title>
-      <PageHeader title='Order Now' />
+      <title>{`${orderPage.heading} - ${settings.businessName}`}</title>
+      <PageHeader title={orderPage.heading}>
+        {orderPage.intro ? (
+          <p className='mb-0 mt-3 max-w-xl whitespace-pre-line text-lg text-muted-foreground'>
+            {orderPage.intro}
+          </p>
+        ) : null}
+      </PageHeader>
       <div className='mx-auto max-w-3xl px-4 pt-4'>
         <iframe
           title='Order form'

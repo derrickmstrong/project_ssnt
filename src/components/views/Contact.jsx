@@ -25,28 +25,28 @@ const valueClass =
   'block break-words font-heading text-xl font-semibold text-foreground no-underline hover:underline md:text-2xl';
 
 const Contact = () => {
-  const { settings } = useContent();
+  const { settings, contact } = useContent();
   useScrollTop();
   return (
     <Page>
-      <title>Contact - Sam's Sweets & Treats</title>
-      <PageHeader title='Contact'>
-        <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>
-          Questions, custom ideas or a quote? Reach out whichever way is easiest.
-        </p>
+      <title>{`${contact.heading} - ${settings.businessName}`}</title>
+      <PageHeader title={contact.heading}>
+        {contact.intro ? (
+          <p className='mb-0 mt-3 max-w-md text-lg text-muted-foreground'>{contact.intro}</p>
+        ) : null}
       </PageHeader>
 
       <div className='mx-auto grid max-w-6xl gap-6 px-4 pt-6 md:grid-cols-[3fr_2fr] md:items-start'>
         <div className='flex flex-col gap-4'>
           {settings.phone ? (
-            <ContactCard icon={Phone} label='Call'>
+            <ContactCard icon={Phone} label={contact.phoneLabel}>
               <a href={telHref(settings.phone)} className={valueClass}>
                 {settings.phone}
               </a>
             </ContactCard>
           ) : null}
           {settings.email ? (
-            <ContactCard icon={Mail} label='Email'>
+            <ContactCard icon={Mail} label={contact.emailLabel}>
               <a href={`mailto:${settings.email}`} className={valueClass}>
                 {settings.email}
               </a>
@@ -54,9 +54,9 @@ const Contact = () => {
           ) : null}
           <div className='flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 md:p-6'>
             <div>
-              <p className='m-0 text-sm text-muted-foreground'>Follow along</p>
+              <p className='m-0 text-sm text-muted-foreground'>{contact.socialLabel}</p>
               <p className='m-0 font-heading text-xl font-semibold md:text-2xl'>
-                Facebook &amp; Instagram
+                {contact.socialHeading}
               </p>
             </div>
             <SocialLinks />
@@ -64,22 +64,21 @@ const Contact = () => {
         </div>
 
         <aside className='rounded-3xl bg-primary p-7 text-primary-foreground md:p-8'>
-          <h2 className='m-0 font-heading text-3xl font-semibold'>Ready to order?</h2>
-          <p className='mb-6 mt-3 text-lg'>
-            Send us the details and we'll review your order and get back to you
-            within 48 hours.
-          </p>
+          <h2 className='m-0 font-heading text-3xl font-semibold'>
+            {contact.orderCardHeading}
+          </h2>
+          <p className='mb-6 mt-3 whitespace-pre-line text-lg'>{contact.orderCardBody}</p>
           <Button
             asChild
             className='h-12 bg-foreground px-7 text-base text-background hover:bg-foreground/90'>
-            <Link to='/order'>Start an order</Link>
+            <Link to='/order'>{contact.orderCardButton}</Link>
           </Button>
           <p className='mb-0 mt-5 text-sm'>
-            Just browsing?{' '}
+            {contact.menuLinkLead}{' '}
             <Link
               to='/full-menu'
               className='font-semibold text-primary-foreground underline underline-offset-4'>
-              See the menu
+              {contact.menuLinkText}
             </Link>
           </p>
         </aside>

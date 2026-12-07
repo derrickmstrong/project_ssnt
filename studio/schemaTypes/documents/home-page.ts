@@ -24,8 +24,14 @@ export const homePage = defineType({
     defineField({
       name: 'testimonials',
       type: 'array',
-      description: 'Customer quotes in the rotating Testimonials section.',
+      description: 'Customer quotes shown as cards near the bottom of the Home page.',
       of: [defineArrayMember({type: 'testimonial'})],
+    }),
+    defineField({
+      name: 'testimonialsHeading',
+      title: 'Testimonials heading',
+      type: 'string',
+      initialValue: 'Kind words',
     }),
   ],
   preview: {prepare: () => ({title: 'Home Page'})},

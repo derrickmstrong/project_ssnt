@@ -113,3 +113,26 @@
     cursor: pointer;
   }
 }
+
+/* Meet Sam: a large photo on the right whose edge fades into the page.
+   --photo-w and --fade come from Sanity (Meet Sam > Photo). */
+@layer components {
+  .photo-fade {
+    /* Phones: the photo sits above the text and fades out at the bottom. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade, 25%)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade, 25%)), transparent);
+  }
+  .meet-grid {
+    display: grid;
+  }
+  @media (min-width: 768px) {
+    .meet-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--photo-w, 45%), 56rem));
+    }
+    .photo-fade {
+      /* Wider screens: the photo is on the right and fades in from its left edge. */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade, 25%));
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade, 25%));
+    }
+  }
+}

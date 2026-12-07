@@ -6,7 +6,7 @@ import { useContent } from '../data/ContentContext';
 
 // The three (or so) featured treats under the hero.
 const Featured = () => {
-  const { menu } = useContent();
+  const { menu, settings } = useContent();
   const featured = menu.filter((item) => item.isFeatured);
   if (!featured.length) return null;
   return (
@@ -27,7 +27,7 @@ const Featured = () => {
             {item.title.toUpperCase()}
           </h2>
           <Button asChild className='h-10 px-6'>
-            <Link to='/order'>Order Now</Link>
+            <Link to='/order'>{settings.orderButtonLabel}</Link>
           </Button>
         </div>
       ))}

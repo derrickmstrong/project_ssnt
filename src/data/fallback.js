@@ -48,7 +48,51 @@ export const fallback = {
     priceListNote:
       'Note: Additional fees apply for decor on desserts.\n(Ex. toppers, fondant, accessories, etc.)',
     copyrightStartYear: 2015,
+    orderButtonLabel: 'Order Now',
+    navMenuLabel: 'Menu',
+    navGalleryLabel: 'Gallery',
+    navMeetLabel: 'Meet Sam',
+    navContactLabel: 'Contact',
+    specialsBarText: "This month's specials are here. See what's new",
+    specialsDialogTitle: "This Month's Specials",
+    quoteLinkText: 'Request a quote',
+    scheduleLinkText: 'Schedule now',
+    footerTagline:
+      'A taste of happiness. Cakes, cupcakes, cookies and more, baked fresh for your celebration.',
+    footerExploreHeading: 'Explore',
+    footerContactHeading: 'Contact',
   },
+  menuText: {
+    pageHeading: 'Menu',
+    sweetHeading: 'Sweets',
+    treatHeading: 'Treats',
+    specialtyHeading: 'Specialty',
+    flavorsHeading: 'Flavors',
+    flavorsNote: '',
+    sizesHeading: 'Sizes & pricing',
+  },
+  galleryText: {
+    heading: 'Gallery',
+    intro: 'Cakes, cookies and treats made for celebrations big and small.',
+    orderTileHeading: 'See something you love?',
+    orderTileButton: 'Start an order',
+    instagramTileText: 'More on Instagram',
+  },
+  contact: {
+    heading: 'Contact',
+    intro: 'Questions, custom ideas or a quote? Reach out whichever way is easiest.',
+    phoneLabel: 'Call',
+    emailLabel: 'Email',
+    socialLabel: 'Follow along',
+    socialHeading: 'Facebook & Instagram',
+    orderCardHeading: 'Ready to order?',
+    orderCardBody:
+      "Send us the details and we'll review your order and get back to you within 48 hours.",
+    orderCardButton: 'Start an order',
+    menuLinkLead: 'Just browsing?',
+    menuLinkText: 'See the menu',
+  },
+  orderPage: { heading: 'Order Now', intro: '' },
   menu,
   gallery: images,
   home: {
@@ -80,6 +124,7 @@ export const fallback = {
       imageUrl: asset(c.image),
       imageAlt: c.alt,
     })),
+    testimonialsHeading: 'Kind words',
     testimonials: [
       {
         headline: 'Super Talented',
@@ -104,11 +149,18 @@ export const fallback = {
   meetSam: {
     heading: 'Meet Sam',
     photoUrl: asset('about.jpg'),
+    photoFocus: '42% 44%',
+    photoFadePercent: 25,
+    photoWidthPercent: 45,
+    primaryButtonText: 'Order something sweet',
+    secondaryButtonText: 'See the menu',
     bio:
       'Always intrigued by desserts and the details of a cake, I have had the dream of baking and designing cakes; a dream I have only share with a selected few. But, how can one go into a baking business not baking on a normal basis and have never touched fondant? Invest in classes!!! Taking Wilton classes at JoAnn Craft Store is where the fun began. My biggest test was baking my niece’s birthday cake in 2016 (Monster High Cake). The cake tasted as good as it looked and at that moment, I knew this is what I was called to do. Even with working a full time job, I learned how to balance the two (banking and baking) and still get the job done. In November 2017, I took the Cottage Food Course in order to bake from home and received my certificate in December 2017. With the help and support of friends and family, I have committed myself to building my brand: A brand of bringing a smile and happiness to everyone who loves desserts. So, welcome to Sam’s Sweets & Treats, where we bring you “A Taste of Happiness”.',
   },
   thankYou: {
     heading: 'Thank You',
+    homeButtonText: 'Back to home',
+    galleryButtonText: 'See our gallery',
     body:
       "We appreciate you choosing Sam's Sweets and Treats!\n\nWe will review your order information and contact you within 48 hrs. to provide a final quote and confirm your information (if required).\n\nHave a great day!\n\n😍🍰🎂🍪😍\n\nYour Friendly Neighborhood Baker,\nSam",
   },

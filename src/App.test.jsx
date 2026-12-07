@@ -46,6 +46,10 @@ describe('with Sanity content', () => {
     let r = mountAt('#/meet-sam');
     await r.findByText('Meet Sam', { selector: 'h1' });
     expect(r.container.textContent).toContain('Always intrigued');
+    // Photo size and edge fade come from content (defaults 45% / 25%).
+    const grid = r.container.querySelector('.meet-grid');
+    expect(grid.style.getPropertyValue('--fade')).toBe('25%');
+    expect(grid.style.getPropertyValue('--photo-w')).toBe('45%');
     cleanup();
     r = mountAt('#/thankyou');
     await r.findByText('Thank You', { selector: 'h1' });
