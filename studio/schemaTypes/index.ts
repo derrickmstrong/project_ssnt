@@ -3,9 +3,11 @@ import {homePage} from './documents/home-page'
 import {meetSam} from './documents/meet-sam'
 import {galleryPage} from './documents/gallery-page'
 import {menu} from './documents/menu'
+import {priceList} from './documents/price-list'
 import {thankYouPage} from './documents/thank-you-page'
 import {contactPage} from './documents/contact-page'
 import {orderPage} from './documents/order-page'
+import {instagramConnection} from './documents/instagram-connection'
 import {special} from './documents/special'
 import {flavor} from './documents/flavor'
 import {menuItem} from './objects/menu-item'
@@ -18,11 +20,13 @@ export const singletonTypes = [
   'siteSettings',
   'homePage',
   'menu',
+  'priceList',
   'galleryPage',
   'meetSam',
   'contactPage',
   'orderPage',
   'thankYouPage',
+  'instagramConnection',
 ]
 
 export const schemaTypes = [
@@ -30,11 +34,13 @@ export const schemaTypes = [
   siteSettings,
   homePage,
   menu,
+  priceList,
   galleryPage,
   meetSam,
   contactPage,
   orderPage,
   thankYouPage,
+  instagramConnection,
   special,
   flavor,
   // objects

@@ -29,14 +29,13 @@ describe('with Sanity content', () => {
     await findByText('Sam’s Sweets & Treats', { selector: 'h1' });
     expect(container.textContent).toContain('Serving middle Georgia');
     expect(container.textContent).toContain('Super Talented');
-    // Four layouts to choose from; the picker switches between them.
-    const picker = container.querySelector('[aria-label="Home page layout"]');
-    expect(picker.querySelectorAll('button').length).toBe(4);
-    // The default (Cinematic) layout has the slide carousel beside the headline.
+    // Page order: hero, Serving, how it works, Ask About Our, Instagram, kind words.
+    const text = container.textContent;
+    expect(text.indexOf('Serving middle Georgia')).toBeLessThan(text.indexOf('How ordering works'));
+    expect(text.indexOf('How ordering works')).toBeLessThan(text.indexOf('Ask About Our'));
+    expect(text.indexOf('Ask About Our')).toBeLessThan(text.indexOf('Follow along'));
+    expect(text.indexOf('Follow along')).toBeLessThan(text.indexOf('Kind words'));
     expect(container.querySelectorAll('[data-hero-slide]').length).toBe(3);
-    fireEvent.click(picker.querySelectorAll('button')[2]);
-    await waitFor(() => expect(container.textContent).toContain('Serving middle Georgia'));
-    localStorage.clear();
     // Every page has the Order Now call to action in the header, hero and mobile bar.
     expect(container.querySelectorAll('a[href="#/order"]').length).toBeGreaterThanOrEqual(3);
   });

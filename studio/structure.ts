@@ -10,6 +10,7 @@ import {TagIcon} from '@sanity/icons/Tag'
 import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {BasketIcon} from '@sanity/icons/Basket'
+import {LockIcon} from '@sanity/icons/Lock'
 import {HowItWorks} from './components/HowItWorks'
 
 const singleton = (S: Parameters<StructureResolver>[0], type: string, title: string, icon: any) =>
@@ -31,6 +32,7 @@ export const structure: StructureResolver = (S) =>
       singleton(S, 'homePage', 'Home Page', HomeIcon),
       singleton(S, 'meetSam', 'Meet Sam', UserIcon),
       singleton(S, 'menu', 'Menu', ThListIcon),
+      singleton(S, 'priceList', 'Prices', TagIcon),
       singleton(S, 'galleryPage', 'Gallery', ImagesIcon),
       S.listItem()
         .title('Monthly Specials')
@@ -40,6 +42,16 @@ export const structure: StructureResolver = (S) =>
       singleton(S, 'orderPage', 'Order Page', BasketIcon),
       singleton(S, 'thankYouPage', 'Thank You Page', HeartIcon),
       singleton(S, 'siteSettings', 'Site Settings & Wording', CogIcon),
+      // Private document (dotted ID): see instagram-connection.ts
+      S.listItem()
+        .title('Instagram Connection (private)')
+        .icon(LockIcon)
+        .child(
+          S.document()
+            .schemaType('instagramConnection')
+            .documentId('ig.connection')
+            .title('Instagram Connection'),
+        ),
       S.divider(),
       S.listItem()
         .title('Flavors (for the menu)')

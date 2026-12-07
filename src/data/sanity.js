@@ -15,7 +15,9 @@ export const QUERY = `{
   },
   "menuText": *[_id == "menu"][0]{
     pageHeading, sweetHeading, treatHeading, specialtyHeading,
-    flavorsHeading, flavorsNote, sizesHeading, noteHeading
+    flavorsHeading, flavorsNote, sizesHeading, noteHeading,
+    "sweetImageUrl": sweetImage.asset->url, "treatImageUrl": treatImage.asset->url,
+    "specialtyImageUrl": specialtyImage.asset->url
   },
   "galleryText": *[_id == "galleryPage"][0]{
     heading, intro, orderTileHeading, orderTileButton, instagramTileText
@@ -32,13 +34,19 @@ export const QUERY = `{
     "imageUrl": image.asset->url,
     isFeatured, isBestSeller
   },
+  "priceList": *[_id == "priceList"][0].entries[]{
+    item, price, priceAction, classicPrice, specialtyPrice, "sizes": sizes[]{label, price}
+  },
   "gallery": *[_id == "galleryPage"][0].images[]{
     caption, "url": image.asset->url,
     "w": image.asset->metadata.dimensions.width,
     "h": image.asset->metadata.dimensions.height
   },
   "home": *[_id == "homePage"][0]{
-    layout, showLayoutPicker, heroHeading, heroTagline, featuredHeading,
+    heroHeading, heroTagline, featuredHeading,
+    instagramHeading, instagramText, instagramButtonText, instagramPosts,
+    howItWorksHeading,
+    "howItWorksSteps": howItWorksSteps[]{title, text},
     "heroSlides": heroSlides[]{
       heading, buttonText, buttonLink, "imageUrl": image.asset->url
     },
@@ -79,7 +87,13 @@ const compact = (obj) =>
 const shape = (raw) => {
   const out = {};
   if (raw.settings) out.settings = compact(raw.settings);
-  if (raw.menuText) out.menuText = compact(raw.menuText);
+  if (raw.menuText) {
+    out.menuText = compact(raw.menuText);
+    ['sweet', 'treat', 'specialty'].forEach((k) => {
+      const key = `${k}ImageUrl`;
+      if (out.menuText[key]) out.menuText[key] = sized(out.menuText[key], 1600);
+    });
+  }
   if (raw.galleryText) out.galleryText = compact(raw.galleryText);
   if (raw.contact) out.contact = compact(raw.contact);
   if (raw.orderPage) out.orderPage = compact(raw.orderPage);
@@ -92,6 +106,20 @@ const shape = (raw) => {
       specialtyFlavors: (m.specialtyFlavors || []).filter(Boolean),
       imageUrl: sized(m.imageUrl, 800),
     }));
+    // The Prices document wins over anything typed on the item itself.
+    const byName = new Map((raw.priceList || []).filter((e) => e && e.item).map((e) => [e.item.trim().toLowerCase(), e]));
+    out.menu = out.menu.map((m) => {
+      const e = byName.get((m.title || '').trim().toLowerCase());
+      if (!e) return m;
+      return {
+        ...m,
+        price: e.price || '',
+        priceAction: e.priceAction || m.priceAction,
+        classicPrice: e.classicPrice || '',
+        specialtyPrice: e.specialtyPrice || '',
+        sizes: e.sizes || [],
+      };
+    });
   }
   if (raw.gallery && raw.gallery.length) {
     out.gallery = raw.gallery
@@ -123,10 +151,15 @@ const shape = (raw) => {
       home.testimonials = raw.home.testimonials;
     }
     if (raw.home.testimonialsHeading) home.testimonialsHeading = raw.home.testimonialsHeading;
-    ['layout', 'heroHeading', 'heroTagline', 'featuredHeading'].forEach((k) => {
+    ['heroHeading', 'heroTagline', 'featuredHeading', 'instagramHeading', 'instagramText', 'instagramButtonText', 'howItWorksHeading'].forEach((k) => {
       if (raw.home[k]) home[k] = raw.home[k];
     });
-    if (typeof raw.home.showLayoutPicker === 'boolean') home.showLayoutPicker = raw.home.showLayoutPicker;
+    if (Array.isArray(raw.home.instagramPosts) && raw.home.instagramPosts.length) {
+      home.instagramPosts = raw.home.instagramPosts.filter(Boolean);
+    }
+    if (raw.home.howItWorksSteps && raw.home.howItWorksSteps.length) {
+      home.howItWorksSteps = raw.home.howItWorksSteps;
+    }
     out.home = home;
   }
   if (raw.meetSam) {
