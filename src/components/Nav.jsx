@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom';
 
 import Specials from './Specials';
 import PriceList from './PriceList';
+import Paragraphs from './Paragraphs';
+import { useContent, activeSpecials } from '../data/ContentContext';
 
 const Nav = () => {
+  const { settings, specials } = useContent();
+  const hasSpecials = activeSpecials(specials).length > 0;
   return (
     <Fragment>
       <nav className='navbar navbar-expand-md navbar-dark fixed-top bg-dark'>
@@ -16,7 +20,7 @@ const Nav = () => {
           />
         </Link>
         <Link className='navbar-brand' to={'/'}>
-          Sam's Sweet &amp; Treats
+          {settings.businessName}
         </Link>
         <button
           className='navbar-toggler'
@@ -57,13 +61,14 @@ const Nav = () => {
                   data-target='#pricelistModal'>
                   Price List
                 </span>
-                {/* <span
-                  className='specials dropdown-item'
-                  to='/'
-                  data-toggle='modal'
-                  data-target='#specialsModal'>
-                  Specials
-                </span> */}
+                {hasSpecials ? (
+                  <span
+                    className='specials dropdown-item'
+                    data-toggle='modal'
+                    data-target='#specialsModal'>
+                    Specials
+                  </span>
+                ) : null}
               </div>
             </li>
             <li className='nav-item'>
@@ -89,7 +94,7 @@ const Nav = () => {
             <li>
               <span className='nav-link social-text'>
                 <a
-                  href='https://www.facebook.com/samsweetstreats'
+                  href={settings.facebookUrl}
                   target='_blank'
                   rel='noopener noreferrer'>
                   Facebook
@@ -99,7 +104,7 @@ const Nav = () => {
             <li>
               <span className='nav-link social-text'>
                 <a
-                  href='https://www.instagram.com/samsweetstreats/'
+                  href={settings.instagramUrl}
                   target='_blank'
                   rel='noopener noreferrer'>
                   Instagram
@@ -110,7 +115,7 @@ const Nav = () => {
 
           <span className='social'>
             <a
-              href='https://www.facebook.com/samsweetstreats'
+              href={settings.facebookUrl}
               target='_blank'
               rel='noopener noreferrer'>
               <img
@@ -122,7 +127,7 @@ const Nav = () => {
               />
             </a>
             <a
-              href='https://www.instagram.com/samsweetstreats/'
+              href={settings.instagramUrl}
               target='_blank'
               rel='noopener noreferrer'>
               <img
@@ -160,26 +165,30 @@ const Nav = () => {
             <div class='modal-body'>
               Email:{' '}
               <a
-                href='mailto:orders@samsweetsandtreats.com'
+                href={`mailto:${settings.email}`}
                 target='_blank'
                 rel='noopener noreferrer'>
-                orders@samsweetsandtreats.com
+                {settings.email}
               </a>
               <br />
               <br />
-              Phone: <a href='tel:2057196670'>205-719-6670</a> <br />
+              Phone:{' '}
+              <a href={`tel:${(settings.phone || '').replace(/\D/g, '')}`}>
+                {settings.phone}
+              </a>{' '}
+              <br />
               <br />
               Social:{' '}
               <span className=''>
                 <a
-                  href='https://www.facebook.com/samsweetstreats'
+                  href={settings.facebookUrl}
                   target='_blank'
                   rel='noopener noreferrer'>
                   Facebook
                 </a>{' '}
                 {' | '}
                 <a
-                  href='https://www.instagram.com/samsweetstreats/'
+                  href={settings.instagramUrl}
                   target='_blank'
                   rel='noopener noreferrer'>
                   Instagram
@@ -269,10 +278,7 @@ const Nav = () => {
             </div>
             <div class='modal-body'>
               <PriceList />
-              <p>
-                Note: Additional fees apply for decor on desserts.<br/>(Ex. toppers, fondant, accessories,
-                etc.)
-              </p>
+              <Paragraphs text={settings.priceListNote} />
             </div>
           </div>
         </div>

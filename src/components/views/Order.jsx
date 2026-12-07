@@ -2,8 +2,10 @@ import React, { Component, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 
 import JotformEmbed from 'react-jotform-embed';
+import { useContent } from '../../data/ContentContext';
 
 const Order = () => {
+  const { settings } = useContent();
   useEffect(() => {
     window.scrollTo(0, 0);
     return () => {};
@@ -23,7 +25,7 @@ const Order = () => {
       <div className='order-body'>
         <h1>Order Now</h1>
         <JotformEmbed
-          src='https://form.jotform.com/201154754968160'
+          src={settings.orderFormUrl}
           scrolling='true'
         />
       </div>

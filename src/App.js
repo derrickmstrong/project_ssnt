@@ -3,6 +3,8 @@ import './App.css';
 
 import { HashRouter as Router, Route, Switch } from 'react-router-dom';
 
+import { ContentProvider } from './data/ContentContext';
+
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 
@@ -15,6 +17,7 @@ import ThankYou from './components/views/ThankYou';
 
 function App() {
   return (
+    <ContentProvider>
     <Router basename={process.env.PUBLIC_URL}>
       <main role='main' className='App'>
         <header>
@@ -31,6 +34,7 @@ function App() {
         <Footer />
       </main>
     </Router>
+    </ContentProvider>
   );
 }
 

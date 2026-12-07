@@ -1,0 +1,44 @@
+import type {StructureResolver} from 'sanity/structure'
+import {CogIcon} from '@sanity/icons/Cog'
+import {HomeIcon} from '@sanity/icons/Home'
+import {ThListIcon} from '@sanity/icons/ThList'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {UserIcon} from '@sanity/icons/User'
+import {HeartIcon} from '@sanity/icons/Heart'
+import {StarIcon} from '@sanity/icons/Star'
+import {TagIcon} from '@sanity/icons/Tag'
+import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
+import {HowItWorks} from './components/HowItWorks'
+
+const singleton = (S: Parameters<StructureResolver>[0], type: string, title: string, icon: any) =>
+  S.listItem()
+    .title(title)
+    .icon(icon)
+    .child(S.document().schemaType(type).documentId(type).title(title))
+
+export const structure: StructureResolver = (S) =>
+  S.list()
+    .title('Website Content')
+    .items([
+      S.listItem()
+        .id('howItWorks')
+        .title('How this works')
+        .icon(HelpCircleIcon)
+        .child(S.component(HowItWorks).id('howItWorks').title('How this works')),
+      S.divider(),
+      singleton(S, 'homePage', 'Home Page', HomeIcon),
+      singleton(S, 'meetSam', 'Meet Sam', UserIcon),
+      singleton(S, 'menu', 'Full Menu & Price List', ThListIcon),
+      singleton(S, 'galleryPage', 'Gallery', ImagesIcon),
+      S.listItem()
+        .title('Monthly Specials')
+        .icon(StarIcon)
+        .child(S.documentTypeList('special').title('Monthly Specials')),
+      singleton(S, 'thankYouPage', 'Thank You Page', HeartIcon),
+      singleton(S, 'siteSettings', 'Contact & Site Settings', CogIcon),
+      S.divider(),
+      S.listItem()
+        .title('Flavors (for the menu)')
+        .icon(TagIcon)
+        .child(S.documentTypeList('flavor').title('Flavors')),
+    ])

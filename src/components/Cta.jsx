@@ -1,35 +1,46 @@
 import React, { Fragment } from 'react';
-import { cta } from '../data/cta';
-
 import { Link } from 'react-router-dom';
+import { useContent } from '../data/ContentContext';
 
 const CTA = () => {
+  const {
+    home: { ctaBlocks },
+  } = useContent();
   return (
     <Fragment>
-      {cta.map((item, index) => {
+      {ctaBlocks.map((item, index) => {
+        // Sections alternate: image on the right, then left, and so on.
+        const textOrder = index % 2 === 0 ? 'order-md-1' : 'order-md-2';
+        const imageOrder = index % 2 === 0 ? 'order-md-2' : 'order-md-1';
         return (
           <div key={index} className='my-5'>
             <div className='row featurette '>
-              <div className={`col-md-7 ${item.order_1}`}>
-                {item.title !== '' || item.byLine !== '' ? (
-                  <h2 className='featurette-heading'>
-                    {item.title !== '' ? item.title : null} <br />
-                    {item.byLine !== '' ? (
-                      <Link to={item.byline_link} className='cta-links'>
-                        <h3>{item.byLine}</h3>
-                      </Link>
-                    ) : null}
-                  </h2>
-                ) : null}
-                <p className='lead mb-3 d-flex justify-content-start'>{item.message}</p>
+              <div className={`col-md-7 ${textOrder}`}>
+                <h2 className='featurette-heading'>
+                  {item.heading} <br />
+                  {item.linkText ? (
+                    <Link
+                      to={`/${item.linkTarget || 'order'}`}
+                      className='cta-links'>
+                      <h3>{item.linkText}</h3>
+                    </Link>
+                  ) : null}
+                </h2>
+                <p
+                  className='lead mb-3 d-flex justify-content-start'
+                  style={{ whiteSpace: 'pre-line' }}>
+                  {item.message}
+                </p>
               </div>
-              <div className={`col-md-5 ${item.order_2}`}>
-                <img
-                  src={`${process.env.PUBLIC_URL}/assets/${item.image}`}
-                  width='350'
-                  alt={item.alt}
-                  className='rounded-circle'
-                />
+              <div className={`col-md-5 ${imageOrder}`}>
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    width='350'
+                    alt={item.imageAlt || ''}
+                    className='rounded-circle'
+                  />
+                ) : null}
               </div>
             </div>
           </div>

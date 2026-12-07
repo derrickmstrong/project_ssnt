@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 
-// import { blog } from '../../data/blog';
+import Paragraphs from '../Paragraphs';
+import { useContent } from '../../data/ContentContext';
 
 const ThankYou = () => {
+  const { thankYou } = useContent();
   useEffect(() => {
     window.scrollTo(0, 0);
     return () => {};
@@ -23,18 +25,8 @@ const ThankYou = () => {
       </div>
       <div className='row thank-you-body'>
         <div className='col-md-12 thank-you'>
-          <h1>Thank You</h1>
-          <p>We appreciate you choosing Sam's Sweets and Treats!</p>
-          <p>
-            We will review your order information and contact you within 48 hrs.
-            to provide a final quote and confirm your information (if required).
-          </p>
-          <p>Have a great day!</p> <p>😍🍰🎂🍪😍</p>{' '}
-          <p>
-            Your Friendly Neighborhood Baker,
-            <br />
-            Sam
-          </p>
+          <h1>{thankYou.heading}</h1>
+          <Paragraphs text={thankYou.body} />
         </div>
       </div>
     </div>

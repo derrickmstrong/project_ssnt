@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { products } from '../data/products';
+import { useContent } from '../data/ContentContext';
 
 const BestSellers = () => {
+  const { menu } = useContent();
   return (
     <div>
       <hr className='featurette-divider' />
@@ -10,24 +11,21 @@ const BestSellers = () => {
         <h2 className='best_sellers-heading mb-5 col-12 text-center'>
           Fan Favorites
         </h2>
-        {products.map((item, index) => {
-          return item.isBestSeller ? (
+        {menu
+          .filter((item) => item.isBestSeller)
+          .map((item, index) => (
             <div key={index} className='col-lg-2 text-center'>
-              <Link to={item.link}>
-                <img
-                  src={`${process.env.PUBLIC_URL}/assets/${item.image}`}
-                  alt=''
-                  width='100'
-                />
+              <Link to='order'>
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt='' width='100' />
+                ) : null}
               </Link>
               <p>
                 {item.title} <br />
-                {/* <span className='prev-price'>{item.prev_price}</span>{' '} */}
-                <span className='current-price'>{item.current_price}</span>
+                <span className='current-price'>{item.price}</span>
               </p>
             </div>
-          ) : null;
-        })}
+          ))}
       </div>
     </div>
   );

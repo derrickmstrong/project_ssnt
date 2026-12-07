@@ -1,9 +1,10 @@
 import React, { Fragment } from 'react';
-import { Link } from 'react-router-dom';
 
 import BackToTop from 'react-back-to-top-button';
+import { useContent } from '../data/ContentContext';
 
 const Footer = () => {
+  const { settings } = useContent();
   return (
     <Fragment>
       <footer className='container'>
@@ -18,24 +19,27 @@ const Footer = () => {
           </BackToTop>
         </p>
         <p>
-          &copy; 2015-{new Date().getFullYear()} Sam's Sweets &amp; Treats
-          &middot;{' '}
+          &copy; {settings.copyrightStartYear}-{new Date().getFullYear()}{' '}
+          {settings.businessName} &middot;{' '}
           <span className=''>
-            <a
-              href='https://www.facebook.com/samsweetstreats'
-              target='_blank'
-              rel='noopener noreferrer'>
-              Facebook
-            </a>{' '}
+            {settings.facebookUrl ? (
+              <a
+                href={settings.facebookUrl}
+                target='_blank'
+                rel='noopener noreferrer'>
+                Facebook
+              </a>
+            ) : null}{' '}
             &middot;{' '}
-            <a
-              href='https://www.instagram.com/samsweetstreats/'
-              target='_blank'
-              rel='noopener noreferrer'>
-              Instagram
-            </a>
+            {settings.instagramUrl ? (
+              <a
+                href={settings.instagramUrl}
+                target='_blank'
+                rel='noopener noreferrer'>
+                Instagram
+              </a>
+            ) : null}
           </span>{' '}
-          {/* &middot; <Link to='/'>FAQ</Link> &middot; <Link to='/'>Terms</Link> */}
         </p>
       </footer>
     </Fragment>

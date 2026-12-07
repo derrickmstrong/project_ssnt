@@ -3,9 +3,10 @@ import { Helmet } from 'react-helmet';
 
 import PhotoGallery from 'react-grid-gallery';
 
-import { images } from '../../data/images';
+import { useContent } from '../../data/ContentContext';
 
 const Gallery = () => {
+  const { gallery } = useContent();
   useEffect(() => {
     window.scrollTo(0, 0);
     return () => {};
@@ -26,7 +27,7 @@ const Gallery = () => {
       <div className='row gallery-body'>
         <div className='col-md-12'>
           <h1>Gallery</h1>
-          <PhotoGallery images={images} />
+          <PhotoGallery images={gallery} />
         </div>
       </div>
     </div>
