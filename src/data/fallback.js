@@ -91,6 +91,7 @@ export const fallback = {
     noteHeading: 'Good to know',
   },
   galleryText: {
+    photosPerPage: 48,
     heading: 'Gallery',
     intro: 'Cakes, cookies and treats made for celebrations big and small.',
     orderTileHeading: 'See something you love?',

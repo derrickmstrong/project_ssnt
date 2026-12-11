@@ -25,7 +25,7 @@ export const QUERY = `{
     "specialtyImageUrl": specialtyImage.asset->url
   },
   "galleryText": *[_id == "galleryPage"][0]{
-    heading, intro, orderTileHeading, orderTileButton, instagramTileText
+    heading, intro, orderTileHeading, orderTileButton, instagramTileText, photosPerPage
   },
   "contact": *[_id == "contactPage"][0]{
     heading, intro, phoneLabel, emailLabel, socialLabel, socialHeading,

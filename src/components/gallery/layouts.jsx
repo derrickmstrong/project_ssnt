@@ -11,7 +11,8 @@ const label = (img, i, total) => img.caption || `Open photo ${i + 1} of ${total}
 const TILTS = [-3, 2, -1.5, 3, -2.5, 1.5];
 const TONES = ['blue', 'pink', 'yellow'];
 export const Scrapbook = ({ photos, onOpen, total }) => (
-  <div className='grid grid-cols-2 gap-x-6 gap-y-10 px-1 pt-4 md:grid-cols-3 lg:grid-cols-4'>
+  // Always at least two per row, phones included (tighter gaps there keep photos a good size).
+  <div className='grid grid-cols-2 gap-x-4 gap-y-8 px-1 pt-4 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4'>
     {photos.map(({ img, index }, n) => (
       <Reveal key={img.src} delay={(n % 4) * 70} className={cn(n % 2 ? 'md:translate-y-6' : '')}>
         <button type='button' data-gallery-tile aria-label={label(img, index, total)} onClick={() => onOpen(index)}

@@ -73,9 +73,8 @@ describe('with Sanity content', () => {
     cleanup();
     r = mountAt('/gallery');
     await r.findByText('Gallery', { selector: 'h1' });
-    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(22));
-    fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
-    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(46));
+    // 48 at a time (Gallery > Photos shown at a time in Sanity).
+    await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(48));
     fireEvent.click(r.getByRole('button', { name: 'Show more photos' }));
     await waitFor(() => expect(r.container.querySelectorAll('[data-gallery-tile]').length).toBe(70));
     expect(r.queryByRole('button', { name: 'Show more photos' })).toBeNull();

@@ -11,12 +11,12 @@ import PageHeader from '../site/PageHeader';
 import { useContent } from '../../data/ContentContext';
 import Scrapbook from '../gallery/layouts';
 
-const FIRST_PAGE = 22;
-const NEXT_PAGE = 24;
-
 const Gallery = () => {
   const { gallery, galleryText, settings } = useContent();
-  const [shown, setShown] = useState(FIRST_PAGE);
+  // Photos per "page", set in Sanity (Gallery > Photos shown at a time).
+  const perPage = Math.max(4, Math.round(Number(galleryText.photosPerPage)) || 48);
+  const [shown, setShown] = useState(perPage);
+  useEffect(() => setShown((n) => Math.max(n, perPage)), [perPage]);
   const [open, setOpen] = useState(null);
   const touchX = useRef(null);
   useScrollTop();
@@ -80,7 +80,7 @@ const Gallery = () => {
               type='button'
               variant='outline'
               className='h-11 border-input px-6 text-base'
-              onClick={() => setShown((n) => n + NEXT_PAGE)}>
+              onClick={() => setShown((n) => n + perPage)}>
               Show more photos
             </Button>
           ) : null}

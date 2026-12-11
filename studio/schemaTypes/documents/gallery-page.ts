@@ -20,6 +20,15 @@ export const galleryPage = defineType({
       of: [defineArrayMember({type: 'galleryImage'})],
       options: {layout: 'grid'},
     }),
+    defineField({
+      name: 'photosPerPage',
+      title: 'Photos shown at a time',
+      type: 'number',
+      group: 'photos',
+      initialValue: 48,
+      description: 'How many photos show at first, and how many more each "Show more photos" click adds. Multiples of 12 keep the rows full on phones, tablets and computers.',
+      validation: (rule) => rule.integer().min(4).max(200),
+    }),
     defineField({name: 'heading', type: 'string', group: 'wording', initialValue: 'Gallery'}),
     defineField({
       name: 'intro',
