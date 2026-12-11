@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 import { useScrollTop } from '@/lib/useScrollTop';
@@ -62,6 +62,72 @@ const useActiveSection = (ids) => {
     return () => observer.disconnect();
   }, [ids]);
   return active;
+};
+
+// True at Tailwind's md breakpoint and up.
+const useWide = () => {
+  const query = '(min-width: 768px)';
+  const get = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(query).matches;
+  const [wide, setWide] = useState(get);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(query);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+};
+
+// Two columns of cards that stay even: each card goes into whichever column is
+// shorter so far, using the cards' real heights. Hiding an item in Sanity then
+// just reflows the rest, with no big gap under one column. Phones get one column
+// in menu order.
+const Masonry = ({ items, render }) => {
+  const wide = useWide();
+  const [heights, setHeights] = useState({});
+  const box = useRef(null);
+
+  const cols = [[], []];
+  const totals = [0, 0];
+  items.forEach((item, i) => {
+    // Before measuring, alternate; afterwards, fill the shorter column.
+    const h = heights[item.title];
+    const c = h === undefined ? i % 2 : totals[0] <= totals[1] ? 0 : 1;
+    cols[c].push(item);
+    totals[c] += h || 0;
+  });
+  const layoutKey = cols.map((col) => col.map((x) => x.title).join('|')).join('||');
+  // Measure every card; re-run when cards move, since a moved card is a new element.
+  useEffect(() => {
+    if (!wide || !box.current || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver((entries) =>
+      setHeights((prev) => {
+        let next = prev;
+        entries.forEach((e) => {
+          const key = e.target.dataset.key;
+          const h = e.target.offsetHeight;
+          if (prev[key] !== h) next = { ...next, [key]: h };
+        });
+        return next;
+      })
+    );
+    box.current.querySelectorAll('[data-key]').forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [wide, layoutKey]);
+  const card = (item) => (
+    <div key={item.title} data-key={item.title}>
+      {render(item)}
+    </div>
+  );
+  if (!wide) return <div className='flex flex-col gap-5'>{items.map(render)}</div>;
+  return (
+    <div ref={box} className='grid grid-cols-2 items-start gap-5' data-menu-columns>
+      {cols.map((col, i) => (
+        <div key={i} className='flex flex-col gap-5'>{col.map(card)}</div>
+      ))}
+    </div>
+  );
 };
 
 const Pills = ({ label, items, tone }) => (
@@ -209,7 +275,7 @@ const Price = ({ item }) => {
 const MenuCard = ({ item, email, hoistKey, sizesHeading }) => {
   const ownFlavors = !(hoistKey && item.flavors.length && flavorKey(item) === hoistKey);
   return (
-    <article className='mb-5 break-inside-avoid overflow-hidden rounded-3xl border border-border bg-card'>
+    <article className='overflow-hidden rounded-3xl border border-border bg-card'>
       {item.imageUrl ? (
         <img
           src={item.imageUrl}
@@ -249,7 +315,7 @@ const MenuCard = ({ item, email, hoistKey, sizesHeading }) => {
 };
 
 const SpecialtyTile = ({ item }) => (
-  <article className='overflow-hidden rounded-3xl bg-secondary/35'>
+  <article className='min-w-0 grow basis-60 overflow-hidden rounded-3xl bg-secondary/35'>
     {item.imageUrl ? <img src={item.imageUrl} alt='' loading='lazy' className='aspect-[2/1] w-full object-cover' /> : null}
     <div className='p-5 md:p-6'>
     <h3 className='m-0 font-heading text-xl font-semibold'>{item.title}</h3>
@@ -329,14 +395,16 @@ const FullMenu = () => {
               {s.id === 'sweet' && shared ? <FlavorsPanel shared={shared} text={menuText} /> : null}
 
               {s.id === 'specialty' ? (
-                <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+                // Tiles grow to fill their row, so a hidden item never leaves an empty slot.
+                <div className='flex flex-wrap gap-4'>
                   {items.map((item) => (
                     <SpecialtyTile key={item.title} item={item} />
                   ))}
                 </div>
               ) : (
-                <div className='columns-1 gap-5 md:columns-2'>
-                  {items.map((item) => (
+                <Masonry
+                  items={items}
+                  render={(item) => (
                     <MenuCard
                       key={item.title}
                       item={item}
@@ -344,8 +412,8 @@ const FullMenu = () => {
                       hoistKey={s.id === 'sweet' && shared ? shared.key : null}
                       sizesHeading={menuText.sizesHeading}
                     />
-                  ))}
-                </div>
+                  )}
+                />
               )}
             </section>
           );

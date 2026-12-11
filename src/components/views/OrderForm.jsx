@@ -14,10 +14,17 @@ import { cn } from '@/lib/utils';
 import { useContent } from '../../data/ContentContext';
 import { orderFormDefaults } from '../../data/orderFormText';
 import { ZIP_MILES } from '../../data/deliveryZips';
-import { RUSH_FEE, RUSH_FEE_LARGE, RUSH_MIN_DAYS, STANDARD_LEAD_BUSINESS_DAYS } from '../../data/orderOptions';
+import { RUSH_FEE, RUSH_FEE_LARGE, RUSH_MIN_DAYS, STANDARD_LEAD_BUSINESS_DAYS, designIdeasFor, flavorPickFor } from '../../data/orderOptions';
 import { buildSummary, deliveryQuote, hoursForDate, isoDate, money, orderTiming, timeSlots } from '../../lib/orderPricing';
 
-const blankLine = () => ({ id: Math.random().toString(36).slice(2), item: '', quantity: '', size: '', flavor: '', extras: {}, design: '' });
+const blankLine = () => ({ id: Math.random().toString(36).slice(2), item: '', quantity: '', size: '', flavor: '', flavors: [], extras: {}, design: '' });
+
+// How many flavors a "several flavors" item allows: the quantity picked. "More than 10"
+// has no number cap; no quantity yet allows none.
+const flavorLimit = (quantity) => {
+  if (!quantity) return 0;
+  return /^\d+$/.test(String(quantity).trim()) ? parseInt(quantity, 10) : Infinity;
+};
 
 // A dropdown that takes a plain list of choices.
 const Pick = ({ id, value, onChange, placeholder, children, invalid, name }) => (
@@ -52,9 +59,15 @@ const Section = ({ title, children }) => (
 // The built-in order form. It posts to the order function (see api/order.js), which
 // saves the request to Sanity. All wording comes from Sanity (Order Page > Form wording).
 const OrderForm = ({ endpoint }) => {
-  const { orderPage, menu } = useContent();
+  const { orderPage, menu: siteMenu } = useContent();
   // Defaults underneath, so a missing label can never print as "undefined".
   const t = { ...orderFormDefaults, ...orderPage.formText };
+  // Specialty items read as cakes here ("Key Lime Supreme Cake"); the word is set in
+  // Sanity (Order page > Form wording). The new name carries through to the summary and email.
+  const suffix = (t.specialtySuffix || '').trim();
+  const menu = suffix
+    ? siteMenu.map((m) => (m.category === 'specialty' && m.title && !m.title.toLowerCase().endsWith(` ${suffix.toLowerCase()}`) ? { ...m, title: `${m.title} ${suffix}` } : m))
+    : siteMenu;
   const navigate = useNavigate();
   const startedAt = useRef(Date.now());
   const [values, setValues] = useState({
@@ -91,23 +104,46 @@ const OrderForm = ({ endpoint }) => {
     return {
       quantity: onlyChoice(orderPage.quantityOptions || []),
       size: onlyChoice((m.sizes || []).map((x) => x.label).filter(Boolean)),
-      flavor: onlyChoice([...new Set([...fl.classic, ...fl.specialty])]),
+      flavor: flavorPickFor(m).pick === 'several' ? '' : onlyChoice([...new Set([...fl.classic, ...fl.specialty])]),
+      flavors: [],
       extras,
     };
   };
   const pickItem = (id, item) =>
-    setLines((ls) => ls.map((l) => (l.id === id ? { ...l, item, design: l.design, ...defaultsFor(item) } : l)));
+    setLines((ls) => ls.map((l) => (l.id === id ? {
+      ...l, item, ...defaultsFor(item),
+      // Items that don't ask for design ideas drop anything typed for the previous item.
+      design: designIdeasFor(menu.find((x) => x.title === item)) === 'none' ? '' : l.design,
+    } : l)));
   const setExtra = (id, label, value) =>
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, extras: { ...l.extras, [label]: value } } : l)));
   const quantities = orderPage.quantityOptions || [];
   const zones = orderPage.deliveryZones || [];
   const tableSetupFee = Number(orderPage.tableSetupFee) || 0;
   const zoneText = (z) => `${z.label} (${z.startingAt ? `${t.summaryStartingAt} ` : ''}${money(z.fee || 0)})`;
-  // Flavors come from the Menu in Sanity for whichever item was picked.
+  // Flavors come from the Menu in Sanity for whichever item was picked. An item with
+  // none of its own can borrow another item's list (Cake Tastings use the Cakes flavors).
   const flavorsFor = (itemName) => {
-    const m = menu.find((x) => x.title === itemName);
+    let m = menu.find((x) => x.title === itemName);
+    if (m && !(m.flavors || []).length && !(m.specialtyFlavors || []).length) {
+      const { from } = flavorPickFor(m);
+      if (from) m = menu.find((x) => x.title === from) || m;
+    }
     return { classic: (m && m.flavors) || [], specialty: (m && m.specialtyFlavors) || [] };
   };
+  // Checkbox flavors: kept as a list, and as one line of text for the summary and email.
+  const toggleFlavor = (line, name, on) => {
+    const list = on ? [...line.flavors, name] : line.flavors.filter((f) => f !== name);
+    if (list.length > flavorLimit(line.quantity)) return;
+    setLines((ls) => ls.map((l) => (l.id === line.id ? { ...l, flavors: list, flavor: list.join(', ') } : l)));
+  };
+  // Lowering the quantity drops the extra checked flavors (the last ones checked).
+  const setQuantity = (line, quantity) =>
+    setLines((ls) => ls.map((l) => {
+      if (l.id !== line.id || !l.flavors.length) return l.id === line.id ? { ...l, quantity } : l;
+      const flavors = l.flavors.slice(0, flavorLimit(quantity));
+      return { ...l, quantity, flavors, flavor: flavors.join(', ') };
+    }));
   // Preferred times depend on the day: weekday and weekend hours are set in Sanity.
   const slotsFor = (iso) => { const h = hoursForDate(iso, orderPage); return timeSlots(h.start, h.end); };
   const invalid = (k) => (bad.includes(k) ? true : undefined);
@@ -153,15 +189,27 @@ const OrderForm = ({ endpoint }) => {
     if (!values.date || timing === 'tooSoon') missing.push('date');
     if (!values.time) missing.push('time');
     if (!lines.some((l) => l.item)) missing.push('items');
+    // Every chosen item needs its quantity, and its size, flavor, extra choices (icing...)
+    // and design ideas whenever the item offers them.
+    lines.forEach((l) => {
+      if (!l.item) return;
+      const m = menu.find((x) => x.title === l.item) || {};
+      const fl = flavorsFor(l.item);
+      if (!l.quantity) missing.push(`qty-${l.id}`);
+      if ((m.sizes || []).some((x) => x.label) && !l.size) missing.push(`size-${l.id}`);
+      if (fl.classic.length + fl.specialty.length > 0 && !l.flavor) missing.push(`flv-${l.id}`);
+      (m.orderExtras || []).forEach((ex) => !ex.optional && !l.extras[ex.label] && missing.push(`x-${l.id}-${ex.label}`));
+      if (designIdeasFor(m) === 'required' && !l.design.trim()) missing.push(`design-${l.id}`);
+    });
     if (delivery) {
       if (showAreaPicker && zones.length && !values.deliveryArea) missing.push('deliveryArea');
-      ['street', 'city', 'zip'].forEach((f) => !values[f].trim() && missing.push(f));
+      ['street', 'city', 'state', 'zip'].forEach((f) => !values[f].trim() && missing.push(f));
     }
     if (missing.length) {
       setBad(missing);
       setStatus('invalid');
-      const ids = { firstName: 'of-first', lastName: 'of-last', phone: 'of-phone', email: 'of-email', date: 'of-date', time: 'of-time', deliveryArea: 'of-zone', street: 'of-street', city: 'of-city', zip: 'of-zip' };
-      const el = document.getElementById(ids[missing[0]] || '');
+      const ids = { firstName: 'of-first', lastName: 'of-last', phone: 'of-phone', email: 'of-email', date: 'of-date', time: 'of-time', deliveryArea: 'of-zone', street: 'of-street', city: 'of-city', state: 'of-state', zip: 'of-zip' };
+      const el = document.getElementById(ids[missing[0]] || `of-${missing[0]}`);
       if (el && el.focus) el.focus();
       return;
     }
@@ -374,7 +422,7 @@ const OrderForm = ({ endpoint }) => {
             <Field id='of-street' label={t.street} required={delivery} className='sm:col-span-2'>{text('of-street', 'street', { autoComplete: 'address-line1' })}</Field>
             <Field id='of-street2' label={t.street2} className='sm:col-span-2'>{text('of-street2', 'street2', { autoComplete: 'address-line2' })}</Field>
             <Field id='of-city' label={t.city} required={delivery}>{text('of-city', 'city', { autoComplete: 'address-level2' })}</Field>
-            <Field id='of-state' label={t.state}>{text('of-state', 'state', { autoComplete: 'address-level1' })}</Field>
+            <Field id='of-state' label={t.state} required={delivery}>{text('of-state', 'state', { autoComplete: 'address-level1' })}</Field>
             <Field id='of-zip' label={t.zip} required={delivery}>{text('of-zip', 'zip', { inputMode: 'numeric', autoComplete: 'postal-code' })}</Field>
         </div>
         {declined ? (
@@ -406,6 +454,8 @@ const OrderForm = ({ endpoint }) => {
           const both = fl.classic.length > 0 && fl.specialty.length > 0;
           const sizes = (m.sizes || []).map((x) => x.label).filter(Boolean);
           const extras = m.orderExtras || [];
+          const several = flavorPickFor(m).pick === 'several';
+          const limit = flavorLimit(line.quantity);
           const group = (title, list) => (
             <SelectGroup key={title}>
               {both ? <SelectLabel>{title}</SelectLabel> : null}
@@ -419,36 +469,67 @@ const OrderForm = ({ endpoint }) => {
                   <Options list={itemNames} />
                 </Pick>
               </Field>
-              <Field id={`of-qty-${line.id}`} label={m.orderQuantityLabel || t.quantity}>
-                <Pick id={`of-qty-${line.id}`} value={line.quantity} onChange={(v) => setLine(line.id, 'quantity', v)} placeholder={t.chooseQuantity} name={`qty-${line.id}`}>
+              <Field id={`of-qty-${line.id}`} label={m.orderQuantityLabel || t.quantity} required={i === 0 || !!line.item}>
+                <Pick id={`of-qty-${line.id}`} value={line.quantity} onChange={(v) => setQuantity(line, v)} placeholder={t.chooseQuantity} name={`qty-${line.id}`} invalid={invalid(`qty-${line.id}`)}>
                   <Options list={quantities} />
                 </Pick>
               </Field>
               {sizes.length ? (
-                <Field id={`of-size-${line.id}`} label={t.size}>
-                  <Pick id={`of-size-${line.id}`} value={line.size} onChange={(v) => setLine(line.id, 'size', v)} placeholder={t.chooseSize} name={`size-${line.id}`}>
+                <Field id={`of-size-${line.id}`} label={t.size} required>
+                  <Pick id={`of-size-${line.id}`} value={line.size} onChange={(v) => setLine(line.id, 'size', v)} placeholder={t.chooseSize} name={`size-${line.id}`} invalid={invalid(`size-${line.id}`)}>
                     <Options list={sizes} />
                   </Pick>
                 </Field>
               ) : null}
-              {hasFlavors ? (
-                <Field id={`of-flv-${line.id}`} label={t.flavors}>
-                  <Pick id={`of-flv-${line.id}`} value={line.flavor} onChange={(v) => setLine(line.id, 'flavor', v)} placeholder={t.chooseFlavor} name={`flavor-${line.id}`}>
+              {hasFlavors && several ? (
+                <fieldset
+                  id={`of-flv-${line.id}`}
+                  tabIndex={-1}
+                  aria-invalid={invalid(`flv-${line.id}`)}
+                  className={cn('m-0 grid min-w-0 gap-3 border-0 p-0 outline-none sm:col-span-2', invalid(`flv-${line.id}`) && 'rounded-lg ring-2 ring-destructive ring-offset-4 ring-offset-background')}>
+                  <legend className="mb-2 p-0 text-sm font-medium after:ml-0.5 after:text-destructive after:content-['*']">{t.flavorsSeveral}</legend>
+                  <p className='m-0 text-sm text-muted-foreground' aria-live='polite'>
+                    {limit === 0 ? t.flavorsNeedQuantity : limit === Infinity ? null : `${t.flavorsUpTo} ${limit} (${line.flavors.length}/${limit})`}
+                  </p>
+                  {[[t.classicFlavors, fl.classic], [t.specialtyFlavors, fl.specialty]].filter(([, list]) => list.length).map(([title, list]) => (
+                    <div key={title} className='grid gap-2'>
+                      {both ? <p className='m-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>{title}</p> : null}
+                      <div className='grid gap-x-4 gap-y-2 sm:grid-cols-2'>
+                        {list.map((name, n) => {
+                          const checked = line.flavors.includes(name);
+                          const id = `of-flv-${line.id}-${title}-${n}`;
+                          return (
+                            <div key={name} className='flex items-center gap-2.5'>
+                              <Checkbox id={id} checked={checked} disabled={!checked && line.flavors.length >= limit} onCheckedChange={(v) => toggleFlavor(line, name, v === true)} className='peer size-5' />
+                              <Label htmlFor={id} className='text-base font-normal peer-disabled:opacity-50'>{name}</Label>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </fieldset>
+              ) : null}
+              {hasFlavors && !several ? (
+                <Field id={`of-flv-${line.id}`} label={t.flavors} required>
+                  <Pick id={`of-flv-${line.id}`} value={line.flavor} onChange={(v) => setLine(line.id, 'flavor', v)} placeholder={t.chooseFlavor} name={`flavor-${line.id}`} invalid={invalid(`flv-${line.id}`)}>
                     {fl.classic.length ? group(t.classicFlavors, fl.classic) : null}
                     {fl.specialty.length ? group(t.specialtyFlavors, fl.specialty) : null}
                   </Pick>
                 </Field>
               ) : null}
               {extras.map((ex) => (
-                <Field key={ex.label} id={`of-x-${line.id}-${ex.label}`} label={ex.label}>
-                  <Pick id={`of-x-${line.id}-${ex.label}`} value={line.extras[ex.label] || ''} onChange={(v) => setExtra(line.id, ex.label, v)} placeholder={t.chooseOption} name={`extra-${line.id}-${ex.label}`}>
+                <Field key={ex.label} id={`of-x-${line.id}-${ex.label}`} label={ex.label} required={!ex.optional}>
+                  <Pick id={`of-x-${line.id}-${ex.label}`} value={line.extras[ex.label] || ''} onChange={(v) => setExtra(line.id, ex.label, v)} placeholder={t.chooseOption} name={`extra-${line.id}-${ex.label}`} invalid={invalid(`x-${line.id}-${ex.label}`)}>
                     <Options list={ex.options} />
                   </Pick>
                 </Field>
               ))}
-              <Field id={`of-design-${line.id}`} label={t.design} className='sm:col-span-2'>
-                <Input id={`of-design-${line.id}`} className={control} value={line.design} onChange={(e) => setLine(line.id, 'design', e.target.value)} />
-              </Field>
+              {designIdeasFor(m) !== 'none' ? (
+                <Field id={`of-design-${line.id}`} label={t.design} className='sm:col-span-2' required={designIdeasFor(m) === 'required'}>
+                  <Input id={`of-design-${line.id}`} className={control} value={line.design} onChange={(e) => setLine(line.id, 'design', e.target.value)} aria-invalid={invalid(`design-${line.id}`)} />
+                </Field>
+              ) : null}
               <div className='sm:col-span-2'>
                 {i === 0 ? (
                   <Button type='button' variant='ghost' className='h-10 gap-1.5 px-3 text-muted-foreground' onClick={clearFirst}>

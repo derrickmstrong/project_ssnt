@@ -33,12 +33,12 @@ export const QUERY = `{
   },
   "orderPage": *[_id == "orderPage"][0]{heading, intro, quantityOptions, tableSetupFee, weekdayStartHour, weekdayEndHour, weekendStartHour, weekendEndHour, standardLeadDays, rushMinDays, rushFee, rushFeeLarge, deliveryMaxMiles, deliveryFreeMiles, deliveryStepMiles, deliveryFeePerStep, "deliveryZones": deliveryZones[]{label, fee, startingAt, zip}, ${ORDER_FORM_FIELDS}},
   "faq": *[_id == "faqPage"][0]{heading, intro, ctaHeading, ctaBody, ctaButton, "items": items[]{question, answer}},
-  "menu": *[_id == "menu"][0].items[]{
+  "menu": *[_id == "menu"][0].items[hidden != true]{
     title, category, snippet, description, price, priceAction,
     classicPrice, specialtyPrice, "sizes": sizes[]{label, price},
     "flavors": flavors[@->hidden != true]->name, "specialtyFlavors": specialtyFlavors[@->hidden != true]->name,
     "imageUrl": image.asset->url,
-    rushLarge, orderQuantityLabel, "orderExtras": orderExtras[]{label, options},
+    rushLarge, orderQuantityLabel, orderDesignIdeas, orderFlavorPick, orderFlavorsFrom, "orderExtras": orderExtras[]{label, options, optional},
     isFeatured, isBestSeller
   },
   "priceList": *[_id == "priceList"][0].entries[]{

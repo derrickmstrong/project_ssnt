@@ -16,6 +16,8 @@ Everything on the website is edited there. Changes appear on the site within a f
 | Change delivery fees, rush fees, or pickup and delivery times | **Website pages > Order page** | Form tab; weekday and weekend hours are separate |
 | Add, rename, hide or remove a flavor | **Flavors** | **+** to add, or open one to rename. Switch on **Hide this flavor** and **Publish** to take it off the site (menu and order form) without deleting it. To use it, open the item in **Website pages > Menu** and add it under Classic or Specialty flavors |
 | Add a menu item or reorder the menu | **Website pages > Menu** | **Add item**, pick a category; drag to reorder |
+| Hide or show a menu item | **Website pages > Menu** | Open the item, switch on **Hide this item**, **Publish**. It leaves the Menu, Home page and order form until you switch it off |
+| Make design ideas required, optional or not asked for an item | **Website pages > Menu** | Open the item, **Order form choices > Design ideas box**, **Publish** |
 | Add or remove gallery photos | **Website pages > Gallery** | **Add item** to upload; drag to reorder |
 | Edit the Meet Sam story or photo | **Website pages > Meet Sam** | Edit and **Publish** |
 | Change banner slides, home sections, or testimonials | **Website pages > Home page** | Edit and **Publish** |

@@ -5,6 +5,7 @@ import App from './App';
 import handler, { validate } from '../api/order.js';
 import couponHandler from '../api/coupon.js';
 import RAW from './testFixtures/sanityResponse.json';
+import { QUERY } from './data/sanity';
 
 window.scrollTo = () => {};
 
@@ -38,7 +39,19 @@ const fillRequired = (container) => {
   const select = container.querySelector('[data-order-line] select');
   const first = select.options[1].value;
   fireEvent.change(select, { target: { value: first } });
+  fillLine(container);
   return first;
+};
+
+// Picks the first choice in every list of the first item (quantity, size, flavor,
+// icing...) and types design ideas when the item asks for them.
+const fillLine = (container) => {
+  const line = container.querySelector('[data-order-line]');
+  [...line.querySelectorAll('select')].slice(1).forEach((sel) => {
+    if (!sel.value && sel.options.length > 1) fireEvent.change(sel, { target: { value: sel.options[1].value } });
+  });
+  const design = line.querySelector('input[id^="of-design-"]');
+  if (design) fireEvent.change(design, { target: { value: 'Blue sprinkles' } });
 };
 
 describe('order page', () => {
@@ -61,6 +74,129 @@ describe('order page', () => {
     expect(container.querySelector('#of-first').getAttribute('aria-invalid')).toBe('true');
     // address is only needed for delivery
     expect(container.querySelector('#of-street').getAttribute('aria-invalid')).toBeNull();
+  }, 15000);
+
+  const pickItem = (container, name) => {
+    const select = container.querySelector('[data-order-line] select');
+    fireEvent.change(select, { target: { value: name } });
+    return container.querySelector('[data-order-line]');
+  };
+
+  test('each chosen item needs its quantity, size, flavor and icing', async () => {
+    const raw = sanityWith({ heading: 'Order Now', quantityOptions: ['1', '2'] });
+    raw.menu = raw.menu.map((m) => (m.title === 'Cakes' ? { ...m, orderExtras: [{ label: 'Icing', options: ['Vanilla', 'Lemon'] }] } : m));
+    global.fetch = mockFetch(raw, {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    const line = pickItem(container, 'Cakes');
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText(/Please fill in the highlighted fields/);
+    ['of-qty-', 'of-size-', 'of-flv-', 'of-x-'].forEach((prefix) =>
+      expect(line.querySelector(`[id^="${prefix}"][aria-invalid="true"]`), prefix).not.toBeNull()
+    );
+    // Plain Cakes ask for design ideas, but don't require them.
+    expect(line.querySelector('input[id^="of-design-"]').getAttribute('aria-invalid')).toBeNull();
+  }, 15000);
+
+  test('design ideas: required for custom and tier cakes; not asked for lemon squares, tastings or specialty items', async () => {
+    global.fetch = mockFetch(sanityWith({ heading: 'Order Now' }), {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    for (const name of ['Custom Cakes', 'Tier Cakes']) {
+      const line = pickItem(container, name);
+      expect(line.querySelector('label[for^="of-design-"]').className).toContain("content-['*']");
+    }
+    // Specialty items are listed as cakes on the order form.
+    for (const name of ['Lemon Squares', 'Cake Tastings', 'Cookies', 'Cookies w/Candy', 'Key Lime Supreme Cake', "Sam's Banana Pudding Cake"]) {
+      const line = pickItem(container, name);
+      expect(line.querySelector('input[id^="of-design-"]')).toBeNull();
+    }
+    // Edible-image cookies still ask (optional).
+    expect(pickItem(container, 'Cookies w/Edible Image').querySelector('input[id^="of-design-"]')).not.toBeNull();
+    pickItem(container, 'Custom Cakes');
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText(/Please fill in the highlighted fields/);
+    expect(container.querySelector('input[id^="of-design-"]').getAttribute('aria-invalid')).toBe('true');
+  }, 15000);
+
+  test('menu items switched to hidden in Sanity are not fetched', () => {
+    expect(QUERY).toContain('"menu": *[_id == "menu"][0].items[hidden != true]{');
+  });
+
+  test('an extra choice marked optional in Sanity can be left empty', async () => {
+    const raw = sanityWith({ heading: 'Order Now', quantityOptions: ['1', '2'] });
+    raw.menu = raw.menu.map((m) => (m.title === 'Pretzel Rods' ? { ...m, orderExtras: [{ label: 'Drizzle color', optional: true, options: ['None', 'Red'] }] } : m));
+    global.fetch = mockFetch(raw, {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    // Quantity is marked required on the first item before anything is picked.
+    expect(container.querySelector('label[for^="of-qty-"]').className).toContain("content-['*']");
+    const line = pickItem(container, 'Pretzel Rods');
+    expect(line.querySelector('label[for^="of-x-"]').className).not.toContain("content-['*']");
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText(/Please fill in the highlighted fields/);
+    expect(line.querySelector('[id^="of-x-"]').getAttribute('aria-invalid')).toBeNull();
+  }, 15000);
+
+  test('cake tastings: pick cake flavors with checkboxes, up to the quantity', async () => {
+    global.fetch = mockFetch(sanityWith({ heading: 'Order Now', quantityOptions: ['1', '2', 'More than 10 (tell us in the notes)'] }), {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    const line = pickItem(container, 'Cake Tastings');
+    const boxes = () => [...line.querySelectorAll('fieldset button[role="checkbox"]')];
+    // The Cakes flavors, as checkboxes; nothing can be checked before a quantity.
+    expect(line.querySelector('legend').textContent).toBe('Cake flavors');
+    const cakes = RAW.menu.find((m) => m.title === 'Cakes');
+    expect(boxes().length).toBe(cakes.flavors.length + cakes.specialtyFlavors.length);
+    expect(boxes().every((b) => b.disabled)).toBe(true);
+
+    const qty = line.querySelectorAll('select')[1];
+    fireEvent.change(qty, { target: { value: '2' } });
+    fireEvent.click(boxes()[0]);
+    fireEvent.click(boxes()[1]);
+    expect(boxes().filter((b) => b.getAttribute('aria-checked') === 'true').length).toBe(2);
+    expect(boxes()[2].disabled).toBe(true);
+    expect(line.textContent).toContain('Pick up to 2 (2/2)');
+
+    // Lowering the quantity unchecks the extra flavor.
+    fireEvent.change(qty, { target: { value: '1' } });
+    expect(boxes().filter((b) => b.getAttribute('aria-checked') === 'true').length).toBe(1);
+    // "More than 10" has no cap.
+    fireEvent.change(qty, { target: { value: 'More than 10 (tell us in the notes)' } });
+    expect(boxes().some((b) => b.disabled)).toBe(false);
+  }, 15000);
+
+  test('cake tastings need at least one flavor checked', async () => {
+    global.fetch = mockFetch(sanityWith({ heading: 'Order Now', quantityOptions: ['1', '2'] }), {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    const line = pickItem(container, 'Cake Tastings');
+    fireEvent.change(line.querySelectorAll('select')[1], { target: { value: '2' } });
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText(/Please fill in the highlighted fields/);
+    expect(line.querySelector('fieldset').getAttribute('aria-invalid')).toBe('true');
+  }, 15000);
+
+  test('delivery needs a state', async () => {
+    global.fetch = mockFetch(sanityWith({ heading: 'Order Now' }), {});
+    window.history.pushState({}, '', '/order');
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('form')).not.toBeNull());
+    fireEvent.click(screen.getByLabelText('Delivery'));
+    expect(container.querySelector('label[for="of-state"]').className).toContain("content-['*']");
+    await new Promise((r) => setTimeout(r, 2100));
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText(/Please fill in the highlighted fields/);
+    expect(container.querySelector('#of-state').getAttribute('aria-invalid')).toBe('true');
   }, 15000);
 
   test('sending without a connected order service shows a friendly error', async () => {
@@ -195,10 +331,14 @@ describe('api/order validate', () => {
     expect(r.order.firstName).toBe('Ada');
     expect(r.order.items[0]).toMatchObject({ flavor: 'Vanilla', design: 'Blue sprinkles' });
   });
+  test('delivery without a state is turned away', () => {
+    const r = validate({ ...good, fulfillment: 'delivery', street: '1 Main', city: 'Macon', zip: '31076', deliveryArea: 'x' });
+    expect(r.errors).toContain('state');
+  });
   test('keeps size, extra choices, delivery area and table setup', () => {
     const r = validate({
       ...good,
-      time: '10:00 AM', fulfillment: 'delivery', street: '1 Main', city: 'Macon', zip: '31076', deliveryArea: 'Within zip code 31076 ($0)', tableSetup: true,
+      time: '10:00 AM', fulfillment: 'delivery', street: '1 Main', city: 'Macon', state: 'GA', zip: '31076', deliveryArea: 'Within zip code 31076 ($0)', tableSetup: true,
       items: [{ item: 'Cakes', quantity: '2', size: '8" Round', flavor: 'Lemon', extras: [{ label: 'Icing', value: 'Cream Cheese' }, { label: '', value: 'x' }] }],
     });
     expect(r.order.tableSetup).toBe(true);

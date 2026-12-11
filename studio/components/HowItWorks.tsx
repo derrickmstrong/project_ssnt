@@ -73,6 +73,11 @@ const rows: [string, string, string][] = [
     'Website pages > Menu',
     'Click Add item and pick a category. Drag with the handle to reorder.',
   ],
+  [
+    'Hide or show a menu item',
+    'Website pages > Menu',
+    'Open the item and switch on "Hide this item", then Publish. It comes off the Menu page, Home page and order form without being deleted. Switch it off and Publish to bring it back.',
+  ],
   ['Add or remove gallery photos', 'Website pages > Gallery', 'Click Add item to upload. Drag to reorder.'],
   ['Edit the Meet Sam story or photo', 'Website pages > Meet Sam', 'Edit, then Publish.'],
   ['Change banner slides, sections or testimonials', 'Website pages > Home page', 'Edit, then Publish.'],

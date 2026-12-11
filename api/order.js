@@ -45,7 +45,7 @@ export const validate = (body) => {
       item: clean(l && l.item, 120),
       quantity: clean(l && l.quantity, 80),
       size: clean(l && l.size, 80),
-      flavor: clean(l && l.flavor, 120),
+      flavor: clean(l && l.flavor, 600), // several flavors for tastings
       extras: (Array.isArray(l && l.extras) ? l.extras : [])
         .slice(0, 8)
         .map((e) => ({ label: clean(e && e.label, 60), value: clean(e && e.value, 80) }))
@@ -84,8 +84,8 @@ export const validate = (body) => {
   if (!order.time) errors.push('time');
   if (!items.length) errors.push('items');
   if (order.fulfillment === 'delivery' && !order.deliveryArea) errors.push('deliveryArea');
-  if (order.fulfillment === 'delivery' && (!order.street || !order.city || !order.zip)) {
-    ['street', 'city', 'zip'].forEach((f) => !order[f] && errors.push(f));
+  if (order.fulfillment === 'delivery' && (!order.street || !order.city || !order.state || !order.zip)) {
+    ['street', 'city', 'state', 'zip'].forEach((f) => !order[f] && errors.push(f));
   }
   return errors.length ? { errors } : { order };
 };

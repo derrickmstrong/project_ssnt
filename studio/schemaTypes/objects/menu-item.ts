@@ -23,6 +23,14 @@ export const menuItem = defineType({
   fields: [
     defineField({name: 'title', type: 'string', validation: (rule) => rule.required()}),
     defineField({
+      name: 'hidden',
+      title: 'Hide this item',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Turn on to take this item off the website (Menu page, Home page and order form) without deleting it, for example when it is out of season. Turn off to bring it back. Click Publish after changing it.',
+    }),
+    defineField({
       name: 'category',
       type: 'string',
       description: 'Which section of the Full Menu this item appears in.',
@@ -81,6 +89,45 @@ export const menuItem = defineType({
       description: 'Turn on for tier cakes and custom items. Rush orders including this item pay the higher rush fee (set on the Order Page).',
     }),
     defineField({
+      name: 'orderDesignIdeas',
+      title: 'Design ideas box',
+      type: 'string',
+      fieldset: 'orderForm',
+      description:
+        'Whether the order form asks for design ideas for this item. Leave empty to use the default: required for Custom Cakes, Tier Cakes and Cake Tastings; not asked for Lemon Squares and Specialty items; optional for everything else.',
+      options: {
+        list: [
+          {title: 'Optional', value: 'optional'},
+          {title: 'Required', value: 'required'},
+          {title: 'Do not ask', value: 'none'},
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'orderFlavorPick',
+      title: 'Flavor choice',
+      type: 'string',
+      fieldset: 'orderForm',
+      description:
+        'How customers choose flavors in the order form. Leave empty for the default: checkboxes for Cake Tastings, one flavor for everything else.',
+      options: {
+        list: [
+          {title: 'One flavor (dropdown)', value: 'one'},
+          {title: 'Several flavors (checkboxes, up to the quantity they pick)', value: 'several'},
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'orderFlavorsFrom',
+      title: 'Use the flavors of',
+      type: 'string',
+      fieldset: 'orderForm',
+      description:
+        'Only for items with no flavors of their own. Type the exact name of another menu item, like "Cakes", to offer its flavors in the order form. Leave empty for the default (Cake Tastings use Cakes).',
+    }),
+    defineField({
       name: 'orderQuantityLabel',
       title: 'Quantity is counted in',
       type: 'string',
@@ -105,8 +152,18 @@ export const menuItem = defineType({
               of: [defineArrayMember({type: 'string'})],
               validation: (rule) => rule.required().min(1),
             }),
+            defineField({
+              name: 'optional',
+              title: 'Customers can skip this',
+              type: 'boolean',
+              initialValue: false,
+              description: 'Off: customers must pick one before sending the order. On: they can leave it empty.',
+            }),
           ],
-          preview: {select: {title: 'label', subtitle: 'options.0'}},
+          preview: {
+            select: {title: 'label', subtitle: 'options.0', optional: 'optional'},
+            prepare: ({title, subtitle, optional}) => ({title: optional ? `${title} (optional)` : title, subtitle}),
+          },
         }),
       ],
     }),
@@ -161,6 +218,11 @@ export const menuItem = defineType({
     }),
   ],
   preview: {
-    select: {title: 'title', subtitle: 'category', media: 'image'},
+    select: {title: 'title', category: 'category', media: 'image', hidden: 'hidden'},
+    prepare: ({title, category, media, hidden}) => ({
+      title: hidden ? `${title} (hidden)` : title,
+      subtitle: category,
+      media,
+    }),
   },
 })
